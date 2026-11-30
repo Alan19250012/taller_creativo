@@ -1,7 +1,7 @@
 # 🧭 Checkpoint Técnico de Handover — Taller Creativo EK
 
 > Documento de traspaso para continuar el proyecto en una sesión nueva sin perder contexto.
-> Última actualización: sesión de pagos y personalización (Mercado Pago, modo catálogo, personalizador por campo, webhook Stripe corregido). Desplegado en `main` (commit `be2819c`).
+> Última actualización: sesión de seguridad y cierre — validación de precios en servidor, MIME/límite en subida, honeypot, HSTS, docs (términos, diagramas), prueba de matemáticas y auditoría del perfil de egreso a 81.25%. Desplegado en `main` (commit `5f3e971`, versión `7fa8c63918`).
 
 ---
 
@@ -16,7 +16,7 @@
 | Base de datos | **Supabase**: PostgreSQL + Storage + RLS |
 | Auth | bcrypt (pgcrypto) + **JWT HS256 firmado con WebCrypto** |
 | Pagos | **Stripe Checkout** + **Mercado Pago Checkout Pro** (webhooks firmados/revalidados) |
-| Correo | **Resend** (factura en HTML, sin PDF) |
+| Correo | **Resend** (factura en HTML, dominio verificado; sin PDF) |
 | SSG | `build/sincronizar-supabase.mjs` + **Deploy Hook** |
 | Tiempo real | `assets/ek-live.js` (anon key + RLS) |
 
@@ -52,6 +52,7 @@ Admin "Publicar" ──▶ /api/publish ──▶ Deploy Hook ──▶ build �
 - RLS: la anon key **solo LEE** datos públicos. Pedidos/clientes/cotizaciones/config cerrados.
 - `Auditoria` tiene RLS sin política pública: solo la service role lee/escribe.
 - Service role solo en el servidor. Los scripts de la raíz leen credenciales de `.env` vía `_env.mjs`; existe `.env.example`.
+- `checkout.js`/`checkout-mp.js` **revalidan precios, cupón y envío en el servidor** contra Supabase (el precio que manda el cliente se ignora). `upload.js` valida MIME (excluye SVG) y límite 5 MB. Honeypot anti-spam en registro/cotizaciones. HSTS en `_headers`.
 
 ### Variables de entorno (Cloudflare / `.dev.vars`)
 `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `DEPLOY_HOOK_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, **`MERCADO_PAGO_ACCESS_TOKEN`**, `RESEND_API_KEY`, `EMAIL_FROM`.
@@ -71,7 +72,7 @@ Admin "Publicar" ──▶ /api/publish ──▶ Deploy Hook ──▶ build �
 - **Modo catálogo / suspensión de ventas** (config `suspension`): oculta pasarelas y manda la compra a WhatsApp.
 - FAQ en **dos columnas**, partículas visibles.
 
-### Panel administrativo (`/admin`, `admin@ek.com` / `admin123`)
+### Panel administrativo (`/admin`, `admin@ek.com`; contraseña ya cambiada)
 - Resumen con indicadores (incluye **cotizaciones pendientes**).
 - **Productos** (CRUD, galería 1–5 con **marcas de miniatura**, variantes, personalización por variante, **subcategorías** según categorías, campos de personalización, **copiar áreas entre variantes**). Modal de producto ancho (1280px).
 - **Categorías** (grupo libre, **máx. 44 espacios = grupos + categorías visibles en la barra lateral**) / **Subcategorías** / Banners / Blog / Reseñas / **Pedidos** / **Clientes** / Cupones.
@@ -86,26 +87,21 @@ Admin "Publicar" ──▶ /api/publish ──▶ Deploy Hook ──▶ build �
 ## 3. Estado actual del código
 
 ### ✅ Completado (esta sesión)
-- **Mercado Pago** (Checkout Pro): `/api/checkout-mp` (preferencia) + `/api/webhook-mp` (revalida el pago y crea pedido, con idempotencia).
-- **Modo catálogo / suspensión de ventas**: config `suspension` → oculta Stripe/Mercado Pago y la compra va a WhatsApp.
-- **Personalizador**: tipografía y color **por campo** (12 fuentes), guardado de imagen + texto + fuente + color hex, y corrección del texto que desbordaba.
-- **Webhook Stripe corregido**: metadata movido a `product_data`, `expand[]=data.price.product`, y columna `DetallePedido.personalizacion` añadida.
-- **Barra lateral** sin corte (sticky solo si cabe) y **límite 44 = grupos + categorías** en la barra lateral.
-- FAQ en 2 columnas y partículas visibles (se quitó la forma "star" que no venía en el bundle slim).
-- Subida de personalización con límite 20 MB y lienzo del personalizador a 1600 px.
-- **Desplegado en `main`** (commit `be2819c`).
+- **Validación de precios en el servidor** (`checkout.js` + `checkout-mp.js`): precios, cupón y envío se recalculan contra Supabase; el precio que manda el cliente se ignora. El frontend (`ek.js`) envía `slug` + `cupon`.
+- **Seguridad**: `upload.js` con lista blanca de MIME (excluye SVG) y límite 5 MB; honeypot anti-spam en registro y cotizaciones; HSTS en `_headers`.
+- **Docs y pruebas**: `docs/TERMINOS_Y_CONDICIONES.md` (términos, devoluciones, referencia normativa), `docs/DIAGRAMAS.md`, `build/prueba-calculos.mjs` (14/14), auditoría del perfil de egreso unificada a **81.25%**.
+- **Correo**: dominio de Resend verificado y factura funcionando.
+- **Validación empresarial firmada** y **claves rotadas + contraseña de admin cambiada** (hechos del lado del negocio).
+- **Banner**: se probó más ancho y se revirtió al original.
+- **Desplegado en `main`** (commits `96f8dfc`, `5f3e971`; versión `7fa8c63918`).
 
 ### ⚠️ Pendiente / por hacer
-- **[CRÍTICO] Validar precios en el servidor**: `checkout.js` y `checkout-mp.js` confían el precio del cliente; hay que recalcularlo contra `Producto`/`Variante` (slug).
-- **Verificar el dominio en Resend** (o usar `onboarding@resend.dev`) — hoy el correo falla con `403 · domain not verified`.
-- **Factura en PDF** (hoy HTML) con `pdf-lib`.
-- **Límite de intentos de login** (rate limiting; requiere KV/D1).
-- **Persistir pedidos de WhatsApp** (hoy solo abre `wa.me`).
-- **Incluir envío y cupón** en Stripe y Mercado Pago (el total cobrado ≠ total del carrito).
-- **Captura de reseñas** (hoy solo moderación) y **newsletter real** (hoy es ficticio).
-- **Cargar imágenes reales** de productos (99/100 usan placeholder) y activar variantes/personalización en más productos.
-- **Rotar claves** (Supabase, Stripe, Resend, BD) — pendiente real.
-- **Validación empresarial**: firmar `FORMATO_VALIDACION_EMPRESARIAL.md`.
+- **Factura en PDF** (hoy HTML) con `pdf-lib` en `webhook.js` y `webhook-mp.js`.
+- **Límite de intentos de login** (rate limiting; requiere KV o D1).
+- **Restringir CORS + añadir CSP** (probar en el dominio real antes de publicar).
+- **Persistir pedidos de WhatsApp** (hoy solo abre `wa.me`; crear `Pedido` al confirmar).
+- **Captura de reseñas** (formulario público) y **newsletter real**.
+- **Cargar imágenes reales** de productos (99/100 usan placeholder) y activar variantes/personalización.
 
 ### Archivos clave
 ```
@@ -119,8 +115,8 @@ taller creativo esperimental/  ← repo Git + deployable
     ├── assets/  ek.js · ek.css · ek-data.js · ek-subcategorias.js · ek-live.js · ek-personalizador.js · ek-foto-editor.js …
     ├── admin/   index.html · app.js · app.css · printarea.js · personalizacion-editor.js
     ├── functions/  _lib.js · api/{login,me,admin,publish,upload,registro,mis-pedidos,perfil,subir-personalizacion,checkout,checkout-mp,webhook,webhook-mp,cotizaciones}.js
-    ├── build/   sincronizar-supabase.mjs · sellar-version.mjs · verificar.mjs · prueba.mjs …
-    ├── docs/  ARQUITECTURA · BASE_DE_DATOS · API · SEGURIDAD · PRUEBAS · INSTALACION · DECISIONES_TECNICAS · DIAGNOSTICO_EMPRESARIAL · AVISO_DE_PRIVACIDAD
+    ├── build/   sincronizar-supabase.mjs · sellar-version.mjs · verificar.mjs · prueba.mjs · prueba-calculos.mjs
+    ├── docs/  ARQUITECTURA · BASE_DE_DATOS · API · SEGURIDAD · PRUEBAS · INSTALACION · DECISIONES_TECNICAS · DIAGNOSTICO_EMPRESARIAL · AVISO_DE_PRIVACIDAD · TERMINOS_Y_CONDICIONES · DIAGRAMAS
     ├── documentacion-residencias/  REQUERIMIENTOS_Y_CRONOGRAMA · DICCIONARIO_DE_DATOS · INVESTIGACION · MATEMATICAS · ASPECTOS_LEGALES_ETICOS · ENTORNO_Y_PLATAFORMAS · AUDITORIA · VALIDACION_TECNICA · FORMATO_VALIDACION_EMPRESARIAL · COMUNICACIONES_Y_RED · VIABILIDAD_ECONOMICA · MATRIZ_COMPETENCIAS · AUDITORIA_FINAL_PERFIL_EGRESO
     └── DEPLOY.md · FUNCIONALIDADES.md · HANDOVER.md · README.md · schema.sql · _headers
 ```
@@ -129,18 +125,16 @@ taller creativo esperimental/  ← repo Git + deployable
 
 ## 4. Siguiente tarea exacta
 
-**Punto actual:** todo desplegado en `main` (commit `be2819c`). El pago con Stripe y Mercado Pago **ya crea pedidos reales** en la BD; el personalizador, el modo catálogo y el límite 44 de la barra lateral están listos. **Falta verificar el dominio de correo en Resend** para que la factura llegue al cliente.
+**Punto actual:** todo desplegado y funcionando en `main` (commit `5f3e971`, versión `7fa8c63918`). Seguridad reforzada (precios/cupón/envío revalidados en servidor, MIME/límite en subida, honeypot, HSTS); correo de Resend verificado; perfil de egreso documentado en 81.25%. El pago con tarjeta crea pedidos reales de punta a punta.
 
 Tareas pendientes, en orden sugerido:
 
-1. **Validar precios en el servidor** (`functions/api/checkout.js` y `checkout-mp.js`): recalcular importes desde `Producto`/`Variante` por slug. *(Crítico de seguridad.)*
-2. **Verificar `tallercreativoek.com` en Resend** (o poner `EMAIL_FROM=Taller Creativo EK <onboarding@resend.dev>` en Cloudflare). *(Correo no llega hoy.)*
-3. **Factura en PDF** adjunta al correo (`pdf-lib` en `webhook.js` y `webhook-mp.js`).
-4. **Límite de intentos de login** (KV de Cloudflare o tabla de intentos).
-5. **Persistir pedidos de WhatsApp** (crear `Pedido` al confirmar, como hace Stripe).
-6. **Incluir envío y cupón** en las sesiones de Stripe y Mercado Pago.
-7. **Captura de reseñas** (formulario público) y **newsletter real**.
-8. **Cargar imágenes reales** de productos y activar variantes/personalización en más artículos.
+1. **Factura en PDF** adjunta al correo (`pdf-lib` en `webhook.js` y `webhook-mp.js`).
+2. **Límite de intentos de login** (KV de Cloudflare o tabla de intentos).
+3. **Restringir CORS + añadir CSP** (probar en el dominio real antes de publicar).
+4. **Persistir pedidos de WhatsApp** (crear `Pedido` al confirmar, como hace Stripe).
+5. **Captura de reseñas** (formulario público) y **newsletter real**.
+6. **Cargar imágenes reales** de productos y activar variantes/personalización en más artículos.
 
 ---
 
@@ -163,7 +157,7 @@ Tareas pendientes, en orden sugerido:
 
 ### Seguridad
 - `.env` y `.dev.vars` en `.gitignore`. Los scripts de la raíz leen `.env` vía `_env.mjs` (sin secretos en texto plano). Existe `.env.example`.
-- **Rotar claves** antes de producción real.
+- Claves rotadas y contraseña de admin cambiada (sesión anterior). Rotar de nuevo solo si se comparten.
 - Verificar `git status` antes de cada commit (que no se stagee ningún secreto).
 
 ### Git / flujo
@@ -172,7 +166,7 @@ Tareas pendientes, en orden sugerido:
 
 ### Datos de acceso / entorno
 - Supabase URL: `https://vqefszeokokdbykzwloq.supabase.co`.
-- Panel admin: `admin@ek.com` / `admin123`.
+- Panel admin: `admin@ek.com` (contraseña ya cambiada; no es `admin123`).
 - Local: `cd "taller creativo esperimental"` → `npx wrangler pages dev .` → `http://127.0.0.1:8788/admin/`.
 - Producción: Cloudflare Pages (Git, rama `main`) + Deploy Hook; URL `https://taller-creativo.pages.dev/`.
 - Stripe prueba: tarjeta `4242 4242 4242 4242`. Mercado Pago prueba: tarjetas de prueba de MP.
