@@ -92,17 +92,22 @@ export async function onRequestPost(context) {
   // 3) Envío desde Configuracion
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
   if (descuento > subtotal) descuento = subtotal;
-  let envioFinal = 0, envioGratisDesde = Infinity;
+  let envioFinal = 0, envioGratisDesde = Infinity, impuestos = [];
   try {
     const confRows = await supabase(env, "/rest/v1/Configuracion?select=clave,valor");
     const conf = {};
     (confRows || []).forEach((c) => { conf[c.clave] = c.valor; });
     envioFinal = Number(conf.envio) || 0;
     envioGratisDesde = Number(conf.envioGratisDesde) || Infinity;
+    try { impuestos = JSON.parse(conf.impuestos || "[]"); } catch (e) { impuestos = []; }
   } catch (e) { /* envío 0 si no hay configuración */ }
 
   const base = subtotal - descuento;
   if (envioGratis || base >= envioGratisDesde) envioFinal = 0;
+  const impuestosMonto = impuestos.map(function (t) {
+    var tasa = Number(t.tasa) || 0;
+    return { nombre: t.nombre || "Impuesto", tasa: tasa, monto: base * tasa / 100 };
+  }).filter(function (t) { return t.monto > 0; });
 
   // 4) Reparte el descuento proporcionalmente sobre el precio unitario (Stripe no acepta
   //    líneas negativas, así que el descuento se absorbe en cada precio).
@@ -117,29 +122,40 @@ export async function onRequestPost(context) {
   if (usuarioId) params.set("client_reference_id", usuarioId);
   params.set("phone_number_collection[enabled]", "true");
 
-  lineas.forEach((l, i) => {
+  let idx = 0;
+  lineas.forEach((l) => {
     const unit = Math.max(0, Math.round(l.precio * factor * 100)); // centavos
-    params.set(`line_items[${i}][quantity]`, String(l.cantidad));
-    params.set(`line_items[${i}][price_data][currency]`, "mxn");
-    params.set(`line_items[${i}][price_data][unit_amount]`, String(unit));
-    params.set(`line_items[${i}][price_data][product_data][name]`, String(l.nombre).slice(0, 200));
+    params.set(`line_items[${idx}][quantity]`, String(l.cantidad));
+    params.set(`line_items[${idx}][price_data][currency]`, "mxn");
+    params.set(`line_items[${idx}][price_data][unit_amount]`, String(unit));
+    params.set(`line_items[${idx}][price_data][product_data][name]`, String(l.nombre).slice(0, 200));
     if (l.talla || l.color) {
-      params.set(`line_items[${i}][price_data][product_data][metadata][variante]`, String((l.talla || "") + " / " + (l.color || "")).slice(0, 200));
+      params.set(`line_items[${idx}][price_data][product_data][metadata][variante]`, String((l.talla || "") + " / " + (l.color || "")).slice(0, 200));
     }
     if (l.personalizacion) {
-      params.set(`line_items[${i}][price_data][product_data][metadata][personalizacion]`, JSON.stringify(l.personalizacion).slice(0, 490));
+      params.set(`line_items[${idx}][price_data][product_data][metadata][personalizacion]`, JSON.stringify(l.personalizacion).slice(0, 490));
     }
-    params.set(`line_items[${i}][price_data][product_data][metadata][slug]`, String(l.slug).slice(0, 100));
+    params.set(`line_items[${idx}][price_data][product_data][metadata][slug]`, String(l.slug).slice(0, 100));
+    idx++;
   });
 
   // Envío como línea aparte (calculado en el servidor)
   if (envioFinal > 0) {
-    const i = lineas.length;
-    params.set(`line_items[${i}][quantity]`, "1");
-    params.set(`line_items[${i}][price_data][currency]`, "mxn");
-    params.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(envioFinal * 100)));
-    params.set(`line_items[${i}][price_data][product_data][name]`, "Envío");
+    params.set(`line_items[${idx}][quantity]`, "1");
+    params.set(`line_items[${idx}][price_data][currency]`, "mxn");
+    params.set(`line_items[${idx}][price_data][unit_amount]`, String(Math.round(envioFinal * 100)));
+    params.set(`line_items[${idx}][price_data][product_data][name]`, "Envío");
+    idx++;
   }
+
+  // Impuestos como líneas aparte (calculados en el servidor)
+  impuestosMonto.forEach((im) => {
+    params.set(`line_items[${idx}][quantity]`, "1");
+    params.set(`line_items[${idx}][price_data][currency]`, "mxn");
+    params.set(`line_items[${idx}][price_data][unit_amount]`, String(Math.round(im.monto * 100)));
+    params.set(`line_items[${idx}][price_data][product_data][name]`, "Impuesto " + im.nombre + " (" + im.tasa + "%)");
+    idx++;
+  });
 
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",

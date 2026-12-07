@@ -2350,7 +2350,7 @@
     { clave: "instagram", label: "Instagram (URL)", tipo: "text", g: "Redes" },
     { clave: "moneda", label: "Moneda", tipo: "text", g: "Precios y envío" },
     { clave: "simbolo", label: "Símbolo de moneda", tipo: "text", g: "Precios y envío" },
-    { clave: "iva", label: "IVA (0 = incluido)", tipo: "number", g: "Precios y envío" },
+    { clave: "impuestos", label: "Impuestos (IVA, ISR, etc.)", tipo: "json", g: "Precios y envío" },
     { clave: "envio", label: "Costo de envío", tipo: "number", g: "Precios y envío" },
     { clave: "envioGratisDesde", label: "Envío gratis desde", tipo: "number", g: "Precios y envío" },
     { clave: "mesesSinIntereses", label: "Mensaje de MSI", tipo: "text", g: "Precios y envío" },
@@ -2389,7 +2389,7 @@
     instagram: "Enlace al perfil de Instagram.",
     moneda: "Código de moneda (ej. MXN).",
     simbolo: "Símbolo de moneda (ej. $).",
-    iva: "Porcentaje de impuesto; 0 = el precio ya lo incluye.",
+    impuestos: "Lista de impuestos que se suman al total (ej. IVA 16%, ISR 1.25%).",
     envio: "Costo estándar del envío.",
     envioGratisDesde: "Monto a partir del cual el envío es gratis.",
     mesesSinIntereses: "Texto de meses sin intereses mostrado en la tienda.",
@@ -2611,6 +2611,35 @@
     editoresJSON.faq = { getJSON: function () { return JSON.stringify(lista.filter(function (f) { return (f.p || "").trim(); })); } };
   }
 
+  function initEditorImpuestos(mapa) {
+    var cont = $("#editor-impuestos");
+    if (!cont) return;
+    var lista = [];
+    try { lista = JSON.parse(mapa.impuestos || "[]"); } catch (e) { lista = []; }
+    if (!Array.isArray(lista)) lista = [];
+    function pintar() {
+      cont.innerHTML = lista.map(function (im, i) {
+        return '<div class="cfg-fila">' +
+          '<input class="imp-nombre" data-i="' + i + '" value="' + esc(im.nombre || "") + '" placeholder="Nombre (ej. IVA)">' +
+          '<input class="imp-tasa" data-i="' + i + '" type="number" step="0.01" style="flex:0 0 110px" value="' + esc(im.tasa != null ? im.tasa : "") + '" placeholder="% (ej. 16)">' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-quitar="' + i + '"><i class="bi bi-x-lg"></i></button></div>';
+      }).join("") + '<button type="button" class="btn btn--sm btn--ghost" data-agregar><i class="bi bi-plus-lg"></i> Agregar impuesto</button>' +
+        '<p class="hint" style="margin-top:6px">Cada impuesto se calcula sobre el subtotal (después del descuento) y se suma al total. Ejemplo: IVA con tasa 16.</p>';
+    }
+    cont.addEventListener("input", function (e) {
+      var t = e.target;
+      if (t.classList.contains("imp-nombre")) lista[+t.getAttribute("data-i")].nombre = t.value;
+      else if (t.classList.contains("imp-tasa")) lista[+t.getAttribute("data-i")].tasa = t.value ? Number(t.value) : "";
+    });
+    cont.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-agregar")) { lista.push({ nombre: "", tasa: "" }); pintar(); }
+      else if (b.hasAttribute("data-quitar")) { lista.splice(+b.getAttribute("data-quitar"), 1); pintar(); }
+    });
+    pintar();
+    editoresJSON.impuestos = { getJSON: function () { return JSON.stringify(lista.filter(function (im) { return (im.nombre || "").trim(); })); } };
+  }
+
   async function renderConfiguracion() {
     var cont = $("#contenido");
     cont.innerHTML = '<div class="card"><p class="muted">Cargando…</p></div>';
@@ -2628,7 +2657,7 @@
         var desc = CFG_DESC[m.clave] ? '<small class="cfg-desc">' + esc(CFG_DESC[m.clave]) + "</small>" : "";
         if (m.tipo === "area") return '<div class="field"><label>' + esc(m.label) + "</label>" + desc + '<textarea name="' + m.clave + '" rows="3">' + esc(v) + "</textarea></div>";
         if (m.tipo === "json") {
-          if (["pagos", "talleres", "hotlink", "faq", "cinta"].indexOf(m.clave) > -1) {
+          if (["pagos", "talleres", "hotlink", "faq", "cinta", "impuestos"].indexOf(m.clave) > -1) {
             return '<div class="field"><label>' + esc(m.label) + '</label>' + desc + '<div id="editor-' + m.clave + '"></div><input type="hidden" name="' + m.clave + '"></div>';
           }
           return '<div class="field"><label>' + esc(m.label) + ' <span class="hint">(JSON válido)</span></label>' + desc + '<textarea name="' + m.clave + '" rows="5">' + esc(v) + "</textarea></div>";
@@ -2662,6 +2691,7 @@
       initEditorPagos(mapa);
       initEditorFAQ(mapa);
       initEditorCinta(mapa);
+      initEditorImpuestos(mapa);
       $("#f-conf").addEventListener("submit", async function (e) {
         e.preventDefault();
         var f = new FormData(e.target);

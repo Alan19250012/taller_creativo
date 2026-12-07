@@ -1566,8 +1566,12 @@
     }
     var base = sub - descu;
     var envio = (base >= C.envioGratisDesde || envioGratis || sub === 0) ? 0 : C.envio;
-    var iva = C.iva ? base * C.iva : 0;
-    return { lineas: lineas, piezas: piezas, sub: sub, descu: descu, cupon: cupon, cuponTxt: cup, envio: envio, iva: iva, total: base + envio + iva };
+    var impuestos = (C.impuestos || []).map(function (t) {
+      var tasa = Number(t.tasa) || 0;
+      return { nombre: t.nombre || "Impuesto", tasa: tasa, monto: base * tasa / 100 };
+    }).filter(function (t) { return t.monto > 0; });
+    var totalImpuestos = impuestos.reduce(function (a, t) { return a + t.monto; }, 0);
+    return { lineas: lineas, piezas: piezas, sub: sub, descu: descu, cupon: cupon, cuponTxt: cup, envio: envio, impuestos: impuestos, totalImpuestos: totalImpuestos, total: base + envio + totalImpuestos };
   }
   /* Mensaje del pedido para WhatsApp (lo usan el carrito lateral y la página) */
   window.EK_mensajePedido = function (t) {
@@ -1579,6 +1583,7 @@
     m += "\nSubtotal: " + money(t.sub);
     if (t.descu) m += "\nDescuento (" + t.cuponTxt + "): −" + money(t.descu);
     m += "\nEnvío: " + (t.envio ? money(t.envio) : "GRATIS");
+    (t.impuestos || []).forEach(function (im) { m += "\n" + im.nombre + " (" + im.tasa + "%): " + money(im.monto); });
     m += "\n*TOTAL: " + money(t.total) + "*\n\n";
     m += "Nombre: \nTeléfono: \nDirección de envío: \nForma de pago: SPEI / tarjeta / efectivo\n¿Lleva personalización (nombre, foto, logo)?: ";
     return m;
@@ -1614,7 +1619,7 @@
         '<div class="ek-summary__r"><span>Artículos (' + t.piezas + ")</span><b>" + money(t.sub) + "</b></div>" +
         (t.descu ? '<div class="ek-summary__r" style="color:var(--wa-osc)"><span>Descuento ' + esc(t.cuponTxt) + "</span><b>−" + money(t.descu) + "</b></div>" : "") +
         '<div class="ek-summary__r"><span>Envío</span><b>' + (t.envio ? money(t.envio) : "GRATIS") + "</b></div>" +
-        (t.iva ? '<div class="ek-summary__r"><span>Impuestos</span><b>' + money(t.iva) + "</b></div>" : "") +
+        (t.impuestos || []).map(function (im) { return '<div class="ek-summary__r"><span>' + esc(im.nombre) + " (" + im.tasa + "%)</span><b>" + money(im.monto) + "</b></div>"; }).join("") +
         (falta > 0 ? '<div class="ek-progress"><i style="width:' + Math.min(100, (t.sub - t.descu) / C.envioGratisDesde * 100) + '%"></i></div>' +
           "<small class='ek-muted'>Te faltan <b>" + money(falta) + "</b> para el envío gratis 🚚</small>"
           : "<small style='color:var(--wa-osc);font-weight:700'>🎉 ¡Felicidades! Tienes envío gratis</small>") +

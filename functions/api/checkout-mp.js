@@ -83,17 +83,22 @@ export async function onRequestPost(context) {
   // 3) Envío desde Configuracion
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
   if (descuento > subtotal) descuento = subtotal;
-  let envioFinal = 0, envioGratisDesde = Infinity;
+  let envioFinal = 0, envioGratisDesde = Infinity, impuestos = [];
   try {
     const confRows = await supabase(env, "/rest/v1/Configuracion?select=clave,valor");
     const conf = {};
     (confRows || []).forEach((c) => { conf[c.clave] = c.valor; });
     envioFinal = Number(conf.envio) || 0;
     envioGratisDesde = Number(conf.envioGratisDesde) || Infinity;
+    try { impuestos = JSON.parse(conf.impuestos || "[]"); } catch (e) { impuestos = []; }
   } catch (e) { /* envío 0 si no hay configuración */ }
 
   const base = subtotal - descuento;
   if (envioGratis || base >= envioGratisDesde) envioFinal = 0;
+  const impuestosMonto = impuestos.map(function (t) {
+    var tasa = Number(t.tasa) || 0;
+    return { nombre: t.nombre || "Impuesto", tasa: tasa, monto: base * tasa / 100 };
+  }).filter(function (t) { return t.monto > 0; });
 
   // 4) Reparte el descuento proporcionalmente
   const factor = subtotal > 0 ? (subtotal - descuento) / subtotal : 1;
@@ -119,6 +124,16 @@ export async function onRequestPost(context) {
       currency_id: "MXN",
     });
   }
+
+  impuestosMonto.forEach(function (im) {
+    mpItems.push({
+      id: String(mpItems.length + 1),
+      title: "Impuesto " + im.nombre + " (" + im.tasa + "%)",
+      quantity: 1,
+      unit_price: Number(im.monto.toFixed(2)),
+      currency_id: "MXN",
+    });
+  });
 
   // Código único de pedido: external_reference para idempotencia del webhook
   const codigo = "EK-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
