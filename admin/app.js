@@ -2356,6 +2356,7 @@
     { clave: "mesesSinIntereses", label: "Mensaje de MSI", tipo: "text", g: "Precios y envío" },
     { clave: "pagos", label: "Pagos (JSON)", tipo: "json", g: "Precios y envío" },
     { clave: "suspension", label: "Suspender ventas en línea (modo catálogo)", tipo: "bool", g: "Ventas y pagos" },
+    { clave: "loginDeshabilitado", label: "Desactivar inicio de sesión y usuarios", tipo: "bool", g: "Ventas y pagos" },
     { clave: "talleres", label: "Talleres (JSON)", tipo: "json", g: "Precios y envío" },
     { clave: "porPagina", label: "Artículos por página", tipo: "number", g: "Catálogo e imágenes" },
     { clave: "modoImagenes", label: "Modo de imágenes (auto|hotlink|local)", tipo: "text", g: "Catálogo e imágenes" },
@@ -2370,6 +2371,45 @@
     { clave: "cache", label: "Versión de caché", tipo: "text", g: "SEO" },
     { clave: "faq", label: "Preguntas frecuentes (JSON)", tipo: "json", g: "FAQ (JSON)" },
   ];
+  var CFG_DESC = {
+    marca: "Nombre de la marca que se muestra en la tienda y en los correos.",
+    lema: "Frase corta que acompaña a la marca.",
+    descripcion: "Descripción breve del negocio (se usa en SEO y en la tienda).",
+    logo: "Ruta o URL de la imagen del logo.",
+    favicon: "Ícono pequeño de la pestaña del navegador.",
+    colores: "Colores personalizados de la interfaz (formato JSON).",
+    cinta: "Avisos que se deslizan en la franja superior de la tienda.",
+    whatsapp: "Número de WhatsApp para contacto y pedidos (con código de país).",
+    whatsappBonito: "El mismo WhatsApp, en formato legible para mostrar.",
+    email: "Correo de contacto general.",
+    emailAlt: "Correo para facturas y comprobantes.",
+    direccion: "Domicilio físico del taller.",
+    horario: "Horario de atención.",
+    facebook: "Enlace a la página de Facebook.",
+    instagram: "Enlace al perfil de Instagram.",
+    moneda: "Código de moneda (ej. MXN).",
+    simbolo: "Símbolo de moneda (ej. $).",
+    iva: "Porcentaje de impuesto; 0 = el precio ya lo incluye.",
+    envio: "Costo estándar del envío.",
+    envioGratisDesde: "Monto a partir del cual el envío es gratis.",
+    mesesSinIntereses: "Texto de meses sin intereses mostrado en la tienda.",
+    pagos: "Métodos de pago y datos bancarios (SPEI, etc.).",
+    suspension: "Activa el modo catálogo: oculta los pagos en línea y manda la compra a WhatsApp.",
+    loginDeshabilitado: "Desactiva el inicio de sesión y el registro de clientes en la tienda (el administrador sí puede entrar).",
+    talleres: "Lista de talleres o sucursales.",
+    porPagina: "Cantidad de productos por página en el catálogo.",
+    modoImagenes: "De dónde se toman las imágenes (auto, hotlink o local).",
+    extImagenes: "Extensión de archivo de las imágenes.",
+    hotlink: "Configuración del servicio de imágenes automáticas.",
+    particulas: "Activa las partículas decorativas de la portada.",
+    particulasMax: "Cantidad máxima de partículas.",
+    aos: "Activa las animaciones al hacer scroll.",
+    animaciones: "Activa o desactiva las animaciones en general.",
+    url: "Dirección pública del sitio (para SEO).",
+    titulo: "Título que aparece en los resultados de búsqueda.",
+    cache: "Identificador para forzar la recarga de la caché.",
+    faq: "Preguntas y respuestas frecuentes.",
+  };
   var configCache = [];
   var adminsCache = [];
 
@@ -2585,15 +2625,16 @@
       configCache.forEach(function (c) { mapa[c.clave] = c.valor; });
       function campoHTML(m) {
         var v = mapa[m.clave] !== undefined ? mapa[m.clave] : "";
-        if (m.tipo === "area") return fld(m.label, '<textarea name="' + m.clave + '" rows="3">' + esc(v) + "</textarea>");
+        var desc = CFG_DESC[m.clave] ? '<small class="cfg-desc">' + esc(CFG_DESC[m.clave]) + "</small>" : "";
+        if (m.tipo === "area") return '<div class="field"><label>' + esc(m.label) + "</label>" + desc + '<textarea name="' + m.clave + '" rows="3">' + esc(v) + "</textarea></div>";
         if (m.tipo === "json") {
           if (["pagos", "talleres", "hotlink", "faq", "cinta"].indexOf(m.clave) > -1) {
-            return '<div class="field"><label>' + esc(m.label) + '</label><div id="editor-' + m.clave + '"></div><input type="hidden" name="' + m.clave + '"></div>';
+            return '<div class="field"><label>' + esc(m.label) + '</label>' + desc + '<div id="editor-' + m.clave + '"></div><input type="hidden" name="' + m.clave + '"></div>';
           }
-          return fld(m.label + " <span class=hint>(JSON válido)</span>", '<textarea name="' + m.clave + '" rows="5">' + esc(v) + "</textarea>");
+          return '<div class="field"><label>' + esc(m.label) + ' <span class="hint">(JSON válido)</span></label>' + desc + '<textarea name="' + m.clave + '" rows="5">' + esc(v) + "</textarea></div>";
         }
-        if (m.tipo === "bool") return '<div class="field"><label>' + esc(m.label) + "</label>" + check(m.clave, v === "true", "Activado") + "</div>";
-        return fld(m.label, '<input name="' + m.clave + '" type="' + (m.tipo === "number" ? "number" : "text") + '" value="' + esc(v) + '">');
+        if (m.tipo === "bool") return '<div class="field"><label>' + esc(m.label) + "</label>" + desc + check(m.clave, v === "true", "Activado") + "</div>";
+        return '<div class="field"><label>' + esc(m.label) + "</label>" + desc + '<input name="' + m.clave + '" type="' + (m.tipo === "number" ? "number" : "text") + '" value="' + esc(v) + '"></div>';
       }
       var grupos = [];
       CFG_META.forEach(function (m) {

@@ -20,6 +20,17 @@ export async function onRequestPost(context) {
   // Honeypot anti-spam: campo oculto que solo los bots rellenan
   if (body.website && String(body.website).length) return cors(json({ ok: false, error: "Solicitud rechazada" }, 400));
 
+  // Si el registro de clientes está deshabilitado, rechazar.
+  try {
+    const confRes = await fetch(`${env.SUPABASE_URL}/rest/v1/Configuracion?clave=eq.loginDeshabilitado&select=valor`, {
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
+    });
+    const confRows = await confRes.json().catch(() => []);
+    if (confRows && confRows[0] && confRows[0].valor === "true") {
+      return cors(json({ ok: false, error: "El registro está deshabilitado por ahora" }, 403));
+    }
+  } catch (e) { /* continúa si no se puede leer la configuración */ }
+
   if (!nombre) return cors(json({ ok: false, error: "Escribe tu nombre" }, 400));
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return cors(json({ ok: false, error: "Correo inválido" }, 400));
   if (password.length < 6) return cors(json({ ok: false, error: "La contraseña debe tener al menos 6 caracteres" }, 400));

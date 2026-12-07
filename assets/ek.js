@@ -1973,6 +1973,7 @@
   function initCuenta() {
     var acciones = $(".ek-actions");
     if (!acciones) return;
+    if (C.loginDeshabilitado) return; // cuentas deshabilitadas: no se muestra el botón de acceso
     var u = usuarioLogueado();
     var boton = document.createElement("button");
     boton.type = "button";
@@ -1984,6 +1985,7 @@
     acciones.insertBefore(boton, acciones.firstChild);
   }
   function abrirLogin() {
+    if (C.loginDeshabilitado) { toast("El acceso a cuentas está deshabilitado por ahora", "bi-lock-fill"); return; }
     var m = document.createElement("div");
     m.style.cssText = "position:fixed;inset:0;background:rgba(16,24,40,.65);z-index:99999;display:grid;place-items:center;padding:20px";
     m.innerHTML = '<div style="background:#fff;border-radius:16px;padding:26px;width:100%;max-width:380px;box-shadow:0 24px 60px rgba(0,0,0,.35)">' +

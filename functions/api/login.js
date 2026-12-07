@@ -32,6 +32,17 @@ export async function onRequestPost(context) {
     return cors(json({ ok: false, error: "Correo o contraseña incorrectos" }, 401));
   }
 
+  // Si las cuentas de clientes están deshabilitadas, solo entra el administrador.
+  try {
+    const confRes = await fetch(`${env.SUPABASE_URL}/rest/v1/Configuracion?clave=eq.loginDeshabilitado&select=valor`, {
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
+    });
+    const confRows = await confRes.json().catch(() => []);
+    if (confRows && confRows[0] && confRows[0].valor === "true" && data.rol !== "ADMINISTRADOR") {
+      return cors(json({ ok: false, error: "El acceso a cuentas está deshabilitado por ahora" }, 403));
+    }
+  } catch (e) { /* si no se puede leer la configuración, se permite el acceso */ }
+
   const token = await signJwt(
     { sub: data.id, email: data.email, nombre: data.nombre, rol: data.rol },
     env.JWT_SECRET
