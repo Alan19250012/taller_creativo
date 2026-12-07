@@ -192,7 +192,7 @@
         '<div class="ek-card__prices"><span class="ek-price">' + money(p.p) + "</span>" +
           (off ? '<span class="ek-price--old">' + money(p.a) + '</span><span class="ek-price--off">-' + off + "%</span>" : "") +
         "</div>" +
-        (esDistribuidor() && p.pd ? '<div style="font-size:.85rem;color:var(--azul);font-weight:700;margin-top:2px">Precio distribuidor: ' + money(p.pd) + "</div>" : "") +
+        (esDistribuidor() && p.pd ? '<div style="font-size:1.15rem;color:var(--azul);font-weight:800;margin-top:2px">Precio distribuidor: ' + money(p.pd) + "</div>" : "") +
         '<div class="ek-row" style="gap:8px"><a class="ek-btn ek-btn--rojo ek-btn--sm" style="flex:1" href="articulo.html?id=' + p.s + '"><i class="bi bi-eye"></i> Ver ficha</a>' +
         '<button class="ek-btn ek-btn--ghost ek-btn--sm" data-add="' + p.s + '" aria-label="Agregar al carrito"><i class="bi bi-cart-plus"></i></button></div>' +
       "</div></article>";
@@ -1394,7 +1394,7 @@
       "<span class='ek-muted'>·</span><span class='ek-muted'><i class=\"bi bi-box-seam\"></i> " + nf(p.st) + " en stock</span></div>" +
       '<div class="ek-buy__price"><span class="ek-price" id="ek-live-precio">' + money(p.p) + "</span>" +
       (off ? '<span class="ek-price--old">' + money(p.a) + '</span><span class="ek-price--off">Ahorras ' + money(p.a - p.p) + " (-" + off + "%)</span>" : "") + "</div>" +
-      (esDistribuidor() ? '<div style="color:var(--azul);font-weight:700;margin-bottom:6px" id="ek-live-pd"' + (p.pd ? "" : " hidden") + '>Precio distribuidor: ' + money(p.pd || 0) + "</div>" : "") +
+      (esDistribuidor() ? '<div style="color:var(--azul);font-weight:800;font-size:1.8rem;margin-bottom:6px" id="ek-live-pd"' + (p.pd ? "" : " hidden") + '>Precio distribuidor: ' + money(p.pd || 0) + "</div>" : "") +
       '<div class="ek-buy__msi"><i class="bi bi-credit-card-2-front"></i> ' + esc(C.mesesSinIntereses) + "</div>" +
       '<div class="ek-stockbar' + (p.st <= 10 ? " poco" : "") + '" id="ek-live-stockbar"><i style="width:' + Math.max(6, Math.min(100, Math.round(p.st / 120 * 100))) + '%"></i></div>' +
       "<small class='ek-muted' id='ek-live-stocktext'>" + (p.st > 0 ? "Quedan <b>" + nf(p.st) + "</b> piezas · " + nf(p.v) + " ya vendidas" : "Agotado por ahora: te avisamos cuando llegue") + "</small>" +

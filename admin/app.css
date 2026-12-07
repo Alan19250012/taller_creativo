@@ -194,12 +194,12 @@ textarea { min-height: 90px; resize: vertical; }
 .blq-head b { flex: 1; font-size: .9rem; }
 .blq textarea, .blq input { width: 100%; padding: 8px 10px; border: 1px solid var(--linea); border-radius: 8px; font: inherit; }
 
-.cfg-grupo { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
-.cfg-grupo summary { cursor: pointer; font-weight: 700; font-size: .9rem; display: flex; align-items: center; gap: 6px; list-style: none; }
+.cfg-grupo { border: 1px solid var(--linea); border-radius: 12px; margin-bottom: 14px; background: #fff; overflow: hidden; }
+.cfg-grupo summary { cursor: pointer; font-weight: 800; font-size: .95rem; display: flex; align-items: center; gap: 8px; list-style: none; padding: 12px 16px; background: #e9eef7; color: var(--azul); border-bottom: 1px solid var(--linea); }
 .cfg-grupo summary::-webkit-details-marker { display: none; }
 .cfg-grupo summary .bi { transition: transform .15s; color: var(--azul); }
 .cfg-grupo[open] summary .bi { transform: rotate(90deg); }
-.cfg-grupo > div { padding-top: 12px; }
+.cfg-grupo > div { padding: 14px 16px; }
 .cfg-fila { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
 .cfg-fila input { flex: 1; }
 .cfg-faq { border: 1px solid var(--linea); border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #fff; }
