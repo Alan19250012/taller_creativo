@@ -8,7 +8,7 @@
 <meta name="keywords" content="MDF, DTF UV, decoración navideña, porta uvas, osos de graduación, cilindros para boda, regalos personalizados, Taller Creativo EK">
 <meta name="author" content="Taller Creativo EK">
 <meta name="theme-color" content="#DA1D2A">
-<meta name="ek-version" content="ce2c52170a-2026-12-07">
+<meta name="ek-version" content="73452a6957-2026-12-08">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://tallercreativoek.com/">
 <meta property="og:type" content="website">
@@ -36,8 +36,8 @@
 <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
 
 <!-- ===== ESTILO PROPIO: un solo archivo cacheado para todo el sitio ===== -->
-<link rel="preload" href="assets/ek.css?v=ce2c52170a" as="style">
-<link rel="stylesheet" href="assets/ek.css?v=ce2c52170a">
+<link rel="preload" href="assets/ek.css?v=73452a6957" as="style">
+<link rel="stylesheet" href="assets/ek.css?v=73452a6957">
 </head>
 <body>
 
@@ -139,7 +139,7 @@
   </section>
 
   <!-- ===================== BENEFICIOS ===================== -->
-  <section class="ek-benefits" aria-label="Beneficios de comprar con nosotros">
+  <section class="ek-benefits" id="ek-benefits" aria-label="Beneficios de comprar con nosotros">
     <div class="ek-benefit"><i class="bi bi-palette2"></i><div><b>100% personalizable</b><small>Tu nombre, foto o logo</small></div></div>
     <div class="ek-benefit"><i class="bi bi-truck"></i><div><b>Envío gratis desde $999</b><small>A todo México por paquetería</small></div></div>
     <div class="ek-benefit"><i class="bi bi-lightning-charge-fill"></i><div><b>Respuesta en minutos</b><small>Atención directa por WhatsApp</small></div></div>
@@ -160,7 +160,7 @@
       </div>
 
       <!-- ===================== ARTÍCULOS EN TENDENCIA ===================== -->
-      <section class="ek-sec">
+      <section class="ek-sec" data-sec="tendencia">
         <div class="ek-sec__head">
           <div class="ek-sec__hd-l" data-aos="fade-right">
             <span class="ek-sec__kicker">Lo más vendido</span>
@@ -177,7 +177,7 @@
       </section>
 
       <!-- ===================== OFERTA DEL DÍA ===================== -->
-      <section class="ek-sec ek-hide" id="ek-dotd-sec">
+      <section class="ek-sec ek-hide" id="ek-dotd-sec" data-sec="dotd">
         <div class="ek-sec__head">
           <div class="ek-sec__hd-l">
             <span class="ek-sec__kicker">Solo por hoy</span>
@@ -189,7 +189,7 @@
       </section>
 
       <!-- ===================== CATEGORÍAS DE TEMPORADA ===================== -->
-      <section class="ek-sec ek-sec--tinte">
+      <section class="ek-sec ek-sec--tinte" data-sec="temporada">
         <div class="ek-sec__head">
           <div class="ek-sec__hd-l" data-aos="fade-up">
             <span class="ek-sec__kicker">Por temporada</span>
@@ -206,7 +206,7 @@
       </section>
 
       <!-- ===================== OFERTAS ===================== -->
-      <section class="ek-sec">
+      <section class="ek-sec" data-sec="ofertas">
         <div class="ek-sec__head">
           <div class="ek-sec__hd-l" data-aos="fade-right">
             <span class="ek-sec__kicker">Ahorra hoy</span>
@@ -224,7 +224,7 @@
       </section>
 
       <!-- ===================== MÁS CATEGORÍAS ===================== -->
-      <section class="ek-sec ek-sec--tinte">
+      <section class="ek-sec ek-sec--tinte" data-sec="categorias">
         <div class="ek-sec__head">
           <div class="ek-sec__hd-l" data-aos="fade-up">
             <span class="ek-sec__kicker">Explora el taller</span>
@@ -263,7 +263,7 @@
   </section>
 
   <!-- ===================== RESEÑAS EN CARRUSEL ===================== -->
-  <section class="ek-sec ek-container">
+  <section class="ek-sec ek-container" data-sec="resenas">
     <div class="ek-sec__head">
       <div class="ek-sec__hd-l" data-aos="fade-right">
         <span class="ek-sec__kicker">Opiniones reales</span>
@@ -284,7 +284,7 @@
   </section>
 
   <!-- ===================== BLOG ===================== -->
-  <section class="ek-sec ek-sec--tinte">
+  <section class="ek-sec ek-sec--tinte" data-sec="blog">
     <div class="ek-container">
       <div class="ek-sec__head">
         <div class="ek-sec__hd-l" data-aos="fade-up">
@@ -299,7 +299,7 @@
   </section>
 
   <!-- ===================== PREGUNTAS FRECUENTES ===================== -->
-  <section class="ek-sec ek-container">
+  <section class="ek-sec ek-container" data-sec="faq">
     <div class="ek-sec__head">
       <div class="ek-sec__hd-l" data-aos="fade-right">
         <span class="ek-sec__kicker">Antes de comprar</span>
@@ -311,7 +311,7 @@
   </section>
 
   <!-- ===================== CONTACTO RÁPIDO ===================== -->
-  <section class="ek-sec ek-container">
+  <section class="ek-sec ek-container" data-sec="contacto">
     <div class="ek-grid ek-grid--2">
       <div class="ek-buy" data-aos="fade-right">
         <span class="ek-pill ek-pill--azul">Atención personalizada</span>
@@ -426,16 +426,16 @@
 </noscript>
 
 <!-- ===== DATOS Y MOTOR (se cachean una sola vez para todo el sitio) ===== -->
-<script src="assets/ek-config.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-imagenes.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-subcategorias.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-data.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-blog-data.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-blog.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-supabase.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-live.js?v=ce2c52170a" defer></script>
-<script src="assets/ek.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-personalizador.js?v=ce2c52170a" defer></script>
-<script src="assets/ek-page.js?v=ce2c52170a" defer></script>
+<script src="assets/ek-config.js?v=73452a6957" defer></script>
+<script src="assets/ek-imagenes.js?v=73452a6957" defer></script>
+<script src="assets/ek-subcategorias.js?v=73452a6957" defer></script>
+<script src="assets/ek-data.js?v=73452a6957" defer></script>
+<script src="assets/ek-blog-data.js?v=73452a6957" defer></script>
+<script src="assets/ek-blog.js?v=73452a6957" defer></script>
+<script src="assets/ek-supabase.js?v=73452a6957" defer></script>
+<script src="assets/ek-live.js?v=73452a6957" defer></script>
+<script src="assets/ek.js?v=73452a6957" defer></script>
+<script src="assets/ek-personalizador.js?v=73452a6957" defer></script>
+<script src="assets/ek-page.js?v=73452a6957" defer></script>
 </body>
 </html>

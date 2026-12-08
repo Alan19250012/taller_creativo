@@ -656,7 +656,7 @@
           "</tbody></table></div>" +
         '<div class="card">' +
           "<h2>Cómo funciona</h2>" +
-          '<p class="muted">Los cambios se escriben en Supabase. <b>Publicar cambios</b> regenera el catálogo/interfaz y redeploya (1-3 min). Stock, reseñas, calificación, ventas y pedidos se actualizan <b>en tiempo real</b>. El tráfico se mide con <b>Cloudflare Web Analytics</b> (Analytics & Logs en tu proyecto Pages), no con Supabase.</p>' +
+          '<p class="muted">Los cambios se escriben en Supabase. <b>Publicar cambios</b> regenera el catálogo/interfaz y redeploya (1-3 min). Stock, reseñas, calificación, ventas y pedidos se actualizan <b>en tiempo real</b>.</p>' +
           '<button class="btn btn--rojo" id="btn-publicar-2"><i class="bi bi-cloud-arrow-up"></i> Publicar cambios ahora</button>' +
         "</div>";
       $("#btn-publicar-2").onclick = function () { $("#btn-publicar").click(); };
@@ -1952,6 +1952,8 @@
   var constructorProds = [];
   var constructorProdCats = {};   // productoId → [catSlug]
   var constructorProdSubs = {};   // productoId → [subSlug]
+  var constructorCfgRows = [];    // Configuracion (id, clave, valor)
+  var constructorCfgMap = {};     // clave → valor
 
   function previewProducto(p) {
     var img = (p.imagenes && p.imagenes[0]) || p.imagen || "";
@@ -2026,14 +2028,18 @@
     var cont = $("#contenido");
     cont.innerHTML = '<div class="card"><p class="muted">Cargando…</p></div>';
     try {
-      var [rows, cats, prods, subs, relCat, relSub] = await Promise.all([
+      var [rows, cats, prods, subs, relCat, relSub, cfgRows] = await Promise.all([
         supa("GET", "/rest/v1/Pagina?slug=eq.inicio&select=*"),
         supa("GET", "/rest/v1/Categoria?select=id,nombre,slug,imagen,grupo,orden&order=orden.asc").catch(function () { return []; }),
         supa("GET", "/rest/v1/Producto?select=id,nombre,slug,imagen,imagenes,precioMinorista,vendidos").catch(function () { return []; }),
         supa("GET", "/rest/v1/Subcategoria?select=id,slug").catch(function () { return []; }),
         supa("GET", "/rest/v1/_CategoriaToProducto?select=A,B").catch(function () { return []; }),
         supa("GET", "/rest/v1/_ProductoToSubcategoria?select=A,B").catch(function () { return []; }),
+        supa("GET", "/rest/v1/Configuracion?select=id,clave,valor").catch(function () { return []; }),
       ]);
+      constructorCfgRows = cfgRows || [];
+      constructorCfgMap = {};
+      constructorCfgRows.forEach(function (c) { constructorCfgMap[c.clave] = c.valor; });
       var pagina = rows && rows[0];
       if (!pagina) {
         var creado = await supa("POST", "/rest/v1/Pagina", { slug: "inicio", nombre: "Página de inicio", bloques: [] });
@@ -2082,11 +2088,36 @@
       }).join("") + "</tbody></table></div>";
   }
 
+  function controlesPortada() {
+    return '<div class="card"><h2>Controles de la portada</h2>' +
+      '<p class="muted">Avisos de la barra superior, confianza del banner, beneficios y secciones fijas (mostrar/ocultar y editar textos). Los cambios se reflejan al publicar.</p>' +
+      '<h3 style="margin:12px 0 4px">Avisos de la barra superior</h3><div id="editor-cinta"></div>' +
+      '<h3 style="margin:12px 0 4px">Confianza del banner (máx. 3)</h3><div id="editor-heroTrust"></div>' +
+      '<h3 style="margin:12px 0 4px">Beneficios (debajo del banner)</h3><div id="editor-beneficios"></div>' +
+      '<h3 style="margin:12px 0 4px">Secciones de la portada</h3><div id="editor-homeSecciones"></div>' +
+      '<button class="btn btn--rojo" id="btn-guardar-portada" style="margin-top:12px"><i class="bi bi-check-lg"></i> Guardar controles</button>' +
+      "</div>";
+  }
+
+  async function guardarControlesPortada() {
+    try {
+      var claves = ["cinta", "heroTrust", "beneficios", "homeSecciones"];
+      for (var i = 0; i < claves.length; i++) {
+        var k = claves[i];
+        var val = editoresJSON[k] ? editoresJSON[k].getJSON() : "[]";
+        var existe = constructorCfgRows.find(function (c) { return c.clave === k; });
+        if (existe) await supa("PATCH", "/rest/v1/Configuracion?id=eq." + existe.id, { valor: val });
+        else await supa("POST", "/rest/v1/Configuracion", { clave: k, valor: val });
+      }
+      toast("Controles guardados. Pulsa 'Publicar cambios' para verlos en la tienda.");
+    } catch (err) { toast(err.message, false); }
+  }
+
   function pintarConstructor() {
     var cont = $("#contenido");
     var bloques = (paginaCache && paginaCache.bloques) || [];
     cont.innerHTML =
-      mapaHome() +
+      mapaHome() + controlesPortada() +
       '<div class="card"><div class="toolbar">' +
         '<button class="btn btn--ghost" id="btn-toggle-preview"><i class="bi bi-eye"></i> Vista previa</button>' +
         '<button class="btn" id="btn-add-bloque"><i class="bi bi-plus-lg"></i> Añadir bloque</button>' +
@@ -2136,6 +2167,13 @@
         guardarPagina();
       };
     });
+
+    initEditorCinta(constructorCfgMap);
+    initEditorHeroTrust(constructorCfgMap);
+    initEditorBeneficios(constructorCfgMap);
+    initEditorHomeSecciones(constructorCfgMap);
+    var btnGP = $("#btn-guardar-portada");
+    if (btnGP) btnGP.onclick = guardarControlesPortada;
   }
   function tipoIcono(v) { for (var i = 0; i < BLOQUES_TIPOS.length; i++) if (BLOQUES_TIPOS[i].v === v) return BLOQUES_TIPOS[i].i; return "bi-bounding-box"; }
   function moverBloque(i, dir) {
@@ -2339,7 +2377,6 @@
     { clave: "logo", label: "Ruta del logo", tipo: "text", g: "Identidad" },
     { clave: "favicon", label: "Favicon", tipo: "text", g: "Identidad" },
     { clave: "colores", label: "Colores de marca (JSON)", tipo: "json", g: "Identidad" },
-    { clave: "cinta", label: "Avisos de la barra superior (la que se mueve)", tipo: "json", g: "Barra superior" },
     { clave: "whatsapp", label: "WhatsApp (52 + 10 dígitos)", tipo: "text", g: "Contacto" },
     { clave: "whatsappBonito", label: "WhatsApp (formato bonito)", tipo: "text", g: "Contacto" },
     { clave: "email", label: "Correo principal", tipo: "text", g: "Contacto" },
@@ -2378,7 +2415,6 @@
     logo: "Ruta o URL de la imagen del logo.",
     favicon: "Ícono pequeño de la pestaña del navegador.",
     colores: "Colores personalizados de la interfaz (formato JSON).",
-    cinta: "Avisos que se deslizan en la franja superior de la tienda.",
     whatsapp: "Número de WhatsApp para contacto y pedidos (con código de país).",
     whatsappBonito: "El mismo WhatsApp, en formato legible para mostrar.",
     email: "Correo de contacto general.",
@@ -2640,6 +2676,141 @@
     editoresJSON.impuestos = { getJSON: function () { return JSON.stringify(lista.filter(function (im) { return (im.nombre || "").trim(); })); } };
   }
 
+  // Sube un icono pequeño y devuelve la URL mediante el callback.
+  function subirIcono(callback) {
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+    document.body.appendChild(inp);
+    inp.addEventListener("change", function () {
+      var file = inp.files[0]; if (!file) return;
+      var lector = new FileReader();
+      lector.onload = async function () {
+        try {
+          var res = await fetch("/api/upload", { method: "POST", headers: authHeaders(), body: JSON.stringify({ base64: lector.result, nombre: file.name, tipo: "iconos" }) });
+          var d = await res.json();
+          if (d.ok && d.url) callback(d.url); else toast(d.error || "Error al subir", false);
+        } catch (e) { toast("Error de conexión", false); }
+      };
+      lector.readAsDataURL(file);
+    });
+    inp.click();
+  }
+
+  // Píldoras de confianza del banner (hasta 3: emoji o icono + texto).
+  function initEditorHeroTrust(mapa) {
+    var cont = $("#editor-heroTrust");
+    if (!cont) return;
+    var lista = [];
+    try { lista = JSON.parse(mapa.heroTrust || "[]"); } catch (e) { lista = []; }
+    if (!Array.isArray(lista)) lista = [];
+    function pintar() {
+      cont.innerHTML = lista.map(function (it, i) {
+        return '<div class="cfg-fila">' +
+          '<input class="ht-icono" data-i="' + i + '" value="' + esc(it.icono || "") + '" placeholder="Emoji o URL de icono" style="flex:0 0 150px">' +
+          '<input class="ht-texto" data-i="' + i + '" value="' + esc(it.texto || "") + '" placeholder="Texto (ej. Envío gratis desde $999)">' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-subir="' + i + '" title="Subir icono"><i class="bi bi-image"></i></button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-quitar="' + i + '"><i class="bi bi-x-lg"></i></button></div>';
+      }).join("") +
+        (lista.length < 3 ? '<button type="button" class="btn btn--sm btn--ghost" data-agregar><i class="bi bi-plus-lg"></i> Agregar (máx. 3)</button>' : '') +
+        '<p class="hint" style="margin-top:6px">Máximo 3. El icono puede ser un emoji (escríbelo) o una imagen pequeña (botón de subir).</p>';
+    }
+    cont.addEventListener("input", function (e) {
+      var t = e.target;
+      if (t.classList.contains("ht-icono")) lista[+t.getAttribute("data-i")].icono = t.value;
+      else if (t.classList.contains("ht-texto")) lista[+t.getAttribute("data-i")].texto = t.value;
+    });
+    cont.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-agregar")) { if (lista.length >= 3) return; lista.push({ icono: "", texto: "" }); pintar(); }
+      else if (b.hasAttribute("data-quitar")) { lista.splice(+b.getAttribute("data-quitar"), 1); pintar(); }
+      else if (b.hasAttribute("data-subir")) { var i = +b.getAttribute("data-subir"); subirIcono(function (url) { lista[i].icono = url; pintar(); }); }
+    });
+    pintar();
+    editoresJSON.heroTrust = { getJSON: function () { return JSON.stringify(lista.filter(function (x) { return (x.texto || x.icono || "").trim(); })); } };
+  }
+
+  // Beneficios debajo del banner (icono + título + subtítulo).
+  function initEditorBeneficios(mapa) {
+    var cont = $("#editor-beneficios");
+    if (!cont) return;
+    var lista = [];
+    try { lista = JSON.parse(mapa.beneficios || "[]"); } catch (e) { lista = []; }
+    if (!Array.isArray(lista)) lista = [];
+    function pintar() {
+      cont.innerHTML = lista.map(function (b, i) {
+        return '<div class="cfg-faq" data-i="' + i + '">' +
+          '<div class="cfg-fila">' +
+            '<input class="bn-icono" data-i="' + i + '" value="' + esc(b.icono || "") + '" placeholder="Emoji o URL de icono" style="flex:0 0 150px">' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-subir="' + i + '" title="Subir icono"><i class="bi bi-image"></i></button>' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-quitar="' + i + '" style="color:var(--rojo)"><i class="bi bi-x-lg"></i></button>' +
+          "</div>" +
+          '<input class="bn-titulo" data-i="' + i + '" value="' + esc(b.titulo || "") + '" placeholder="Título (ej. 100% personalizable)">' +
+          '<input class="bn-sub" data-i="' + i + '" value="' + esc(b.subtitulo || "") + '" placeholder="Subtítulo (ej. Tu nombre, foto o logo)">' +
+        "</div>";
+      }).join("") + '<button type="button" class="btn btn--sm btn--ghost" data-agregar><i class="bi bi-plus-lg"></i> Agregar beneficio</button>' +
+        '<p class="hint" style="margin-top:6px">Si dejas la lista vacía, la franja de beneficios no se muestra.</p>';
+    }
+    cont.addEventListener("input", function (e) {
+      var t = e.target, i = +t.getAttribute("data-i");
+      if (t.classList.contains("bn-icono")) lista[i].icono = t.value;
+      else if (t.classList.contains("bn-titulo")) lista[i].titulo = t.value;
+      else if (t.classList.contains("bn-sub")) lista[i].subtitulo = t.value;
+    });
+    cont.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-agregar")) { lista.push({ icono: "", titulo: "", subtitulo: "" }); pintar(); }
+      else if (b.hasAttribute("data-quitar")) { lista.splice(+b.getAttribute("data-quitar"), 1); pintar(); }
+      else if (b.hasAttribute("data-subir")) { var i = +b.getAttribute("data-subir"); subirIcono(function (url) { lista[i].icono = url; pintar(); }); }
+    });
+    pintar();
+    editoresJSON.beneficios = { getJSON: function () { return JSON.stringify(lista.filter(function (x) { return (x.titulo || "").trim(); })); } };
+  }
+
+  var HOME_SECCIONES = [
+    { k: "tendencia", l: "Artículos en tendencia", kicker: "Lo más vendido", titulo: "Artículos en tendencia 🔥", subtitulo: "Los favoritos de nuestros clientes esta temporada. Agrega al carrito o pide tu personalizado por WhatsApp." },
+    { k: "dotd", l: "Oferta del día", kicker: "Solo por hoy", titulo: "Oferta del día ⏰", subtitulo: "" },
+    { k: "temporada", l: "Categorías de temporada", kicker: "Por temporada", titulo: "Categorías de temporada 🎉", subtitulo: "Preparamos el taller para cada fecha del año. Aparta con anticipación: los personalizados se agotan rápido." },
+    { k: "ofertas", l: "Ofertas de la semana", kicker: "Ahorra hoy", titulo: "Ofertas de la semana 💥", subtitulo: "Precios rebajados por tiempo limitado. Mientras haya stock." },
+    { k: "categorias", l: "Más categorías", kicker: "Explora el taller", titulo: "Más categorías del catálogo", subtitulo: "MDF, DTF UV, textiles, lámparas LED, bodas, hogar y todo lo que podemos personalizar para ti." },
+    { k: "resenas", l: "Reseñas", kicker: "Opiniones reales", titulo: "Lo que dicen nuestros clientes ⭐", subtitulo: "Bodas, graduaciones, escuelas y regalos que ya están en manos de alguien feliz." },
+    { k: "blog", l: "Blog", kicker: "Ideas y guías", titulo: "Del blog del taller 📝", subtitulo: "Ideas para decorar, ideas para regalar y todo sobre DTF UV y MDF explicado fácil." },
+    { k: "faq", l: "Preguntas frecuentes", kicker: "Antes de comprar", titulo: "Preguntas frecuentes", subtitulo: "" },
+    { k: "contacto", l: "Contacto rápido", kicker: "Atención personalizada", titulo: "¿Traes una idea? La hacemos realidad", subtitulo: "" },
+  ];
+
+  function initEditorHomeSecciones(mapa) {
+    var cont = $("#editor-homeSecciones");
+    if (!cont) return;
+    var obj = {};
+    try { obj = JSON.parse(mapa.homeSecciones || "{}"); } catch (e) { obj = {}; }
+    HOME_SECCIONES.forEach(function (s) {
+      if (!obj[s.k]) obj[s.k] = { visible: true, kicker: s.kicker, titulo: s.titulo, subtitulo: s.subtitulo };
+    });
+    function pintar() {
+      cont.innerHTML = HOME_SECCIONES.map(function (s) {
+        var c = obj[s.k];
+        return '<div class="cfg-faq" data-k="' + s.k + '">' +
+          '<div class="cfg-fila"><label class="check" style="margin:0"><input type="checkbox" class="hs-visible" data-k="' + s.k + '"' + (c.visible !== false ? " checked" : "") + '> ' + esc(s.l) + '</label></div>' +
+          '<input class="hs-kicker" data-k="' + s.k + '" value="' + esc(c.kicker || "") + '" placeholder="Etiqueta (kicker)">' +
+          '<input class="hs-titulo" data-k="' + s.k + '" value="' + esc(c.titulo || "") + '" placeholder="Título">' +
+          '<input class="hs-sub" data-k="' + s.k + '" value="' + esc(c.subtitulo || "") + '" placeholder="Subtítulo">' +
+        "</div>";
+      }).join("");
+    }
+    cont.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.classList.contains("hs-visible")) obj[t.getAttribute("data-k")].visible = t.checked;
+    });
+    cont.addEventListener("input", function (e) {
+      var t = e.target, k = t.getAttribute("data-k");
+      if (t.classList.contains("hs-kicker")) obj[k].kicker = t.value;
+      else if (t.classList.contains("hs-titulo")) obj[k].titulo = t.value;
+      else if (t.classList.contains("hs-sub")) obj[k].subtitulo = t.value;
+    });
+    pintar();
+    editoresJSON.homeSecciones = { getJSON: function () { return JSON.stringify(obj); } };
+  }
+
   async function renderConfiguracion() {
     var cont = $("#contenido");
     cont.innerHTML = '<div class="card"><p class="muted">Cargando…</p></div>';
@@ -2690,7 +2861,6 @@
       initEditorHotlink(mapa);
       initEditorPagos(mapa);
       initEditorFAQ(mapa);
-      initEditorCinta(mapa);
       initEditorImpuestos(mapa);
       $("#f-conf").addEventListener("submit", async function (e) {
         e.preventDefault();

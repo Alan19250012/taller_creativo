@@ -852,7 +852,63 @@
     return { desde: desde, off: off, n: lista.length };
   }
 
+  // Renderiza un icono: emoji o imagen pequeña subida (URL).
+  function iconoHTML(ic) {
+    var s = String(ic || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\//.test(s) || /^\//.test(s)) {
+      return '<img src="' + esc(s) + '" alt="" style="width:18px;height:18px;object-fit:contain;display:inline-block;vertical-align:middle">';
+    }
+    return '<span style="display:inline-block;vertical-align:middle">' + esc(s) + "</span>";
+  }
+
+  // Píldoras de confianza del banner (hasta 3, configurables).
+  function trustPills() {
+    var items = (C.heroTrust && C.heroTrust.length)
+      ? C.heroTrust
+      : [
+          { icono: "🚚", texto: "Envío gratis desde " + money(C.envioGratisDesde) },
+          { icono: "🎨", texto: "100% personalizable" },
+          { icono: "⚡", texto: "Respuesta en minutos" },
+        ];
+    return '<div class="ek-hero__trust">' + items.slice(0, 3).map(function (t) {
+      var ico = iconoHTML(t.icono);
+      var txt = t.texto ? esc(t.texto) : "";
+      return "<span>" + ico + (ico && txt ? " " : "") + txt + "</span>";
+    }).join("") + "</div>";
+  }
+
+  // Sección de beneficios debajo del banner (configurable; lista vacía = se oculta).
+  function aplicarBeneficios() {
+    var ben = $("#ek-benefits");
+    if (!ben || !C.beneficios) return;
+    if (!C.beneficios.length) { ben.style.display = "none"; return; }
+    ben.innerHTML = C.beneficios.map(function (b) {
+      return '<div class="ek-benefit">' + iconoHTML(b.icono) + '<div><b>' + esc(b.titulo || "") + "</b><small>" + esc(b.subtitulo || "") + "</small></div></div>";
+    }).join("");
+  }
+
+  // Secciones fijas de la portada: mostrar/ocultar y editar textos.
+  function aplicarHomeSecciones() {
+    var secc = C.homeSecciones || {};
+    $$("[data-sec]").forEach(function (sec) {
+      var key = sec.getAttribute("data-sec");
+      var cfg = secc[key];
+      if (!cfg) return;
+      if (cfg.visible === false) { sec.classList.add("ek-hide"); }
+      else if (key !== "dotd") { sec.classList.remove("ek-hide"); }
+      var k = sec.querySelector(".ek-sec__kicker");
+      var t = sec.querySelector(".ek-sec__title");
+      var s = sec.querySelector(".ek-sec__sub");
+      if (k && cfg.kicker != null && cfg.kicker !== "") k.textContent = cfg.kicker;
+      if (t && cfg.titulo != null && cfg.titulo !== "") t.textContent = cfg.titulo;
+      if (s && cfg.subtitulo != null) s.textContent = cfg.subtitulo;
+    });
+  }
+
   function initHome() {
+    aplicarBeneficios();
+    aplicarHomeSecciones();
     /* ---- Carrusel de banners (hasta 10) ---- */
     var B = D.banners.slice(0, 10), cont = $("#ek-hero-slides");
     if (cont && B.length) {
@@ -870,11 +926,7 @@
               '<a class="ek-btn ek-btn--rojo ek-btn--lg" href="' + b.link + '">' + esc(b.cta) + ' <i class="bi bi-arrow-right"></i></a>' +
               '<a class="ek-btn ek-btn--blanco ek-btn--lg" href="' + waLink("Hola, quiero cotizar: " + b.n) + '" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Cotizar</a>' +
             "</div>" +
-            '<div class="ek-hero__trust">' +
-              "<span><i class=\"bi bi-truck\"></i> Envío gratis desde " + money(C.envioGratisDesde) + "</span>" +
-              '<span><i class="bi bi-palette"></i> 100% personalizable</span>' +
-              '<span><i class="bi bi-lightning-charge-fill"></i> Respuesta en minutos</span>' +
-            "</div>" +
+            trustPills() +
           "</div>" +
           '<div class="ek-hero__media">' +
             '<img src="' + im.src + '" data-hotlink="' + im.hot + '" alt="' + esc(b.n) + '" ' +
