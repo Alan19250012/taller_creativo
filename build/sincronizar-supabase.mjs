@@ -171,6 +171,8 @@ async function main() {
   const bannersJS = banners.map((b) => ({
     n: b.titulo, sub: b.subtitulo || "", cta: b.boton || "Ver más", link: b.enlace || "#",
     kw: b.keywords || "", et: b.etiqueta || "", tema: b.tema || "rojo", img: b.imagen || null,
+    chip: b.chip || null, chipMostrar: b.chipMostrar !== false,
+    off: b.off || null, offMostrar: b.offMostrar !== false,
   }));
 
   // Variantes por producto: slug → [{talla,color,stock}]

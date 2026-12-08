@@ -1379,6 +1379,14 @@
         fld("Palabras clave <span class=hint>(solo si no subes imagen)</span>", input("keywords", b ? b.keywords : "")) +
       "</div>" +
       '<div class="row">' +
+        fld("Etiqueta de precio <span class=hint>(sello inferior · vacío = automático, ej. Desde $45)</span>", input("chip", b ? (b.chip || "") : "")) +
+        check("chipMostrar", b ? b.chipMostrar !== false : true, "Mostrar etiqueta de precio") +
+      "</div>" +
+      '<div class="row">' +
+        fld("Etiqueta de descuento <span class=hint>(esquina superior · vacío = automático, ej. Hasta -18%)</span>", input("off", b ? (b.off || "") : "")) +
+        check("offMostrar", b ? b.offMostrar !== false : true, "Mostrar etiqueta de descuento") +
+      "</div>" +
+      '<div class="row">' +
         '<div class="field"><label>Tema</label>' + select("tema", [{ v: "rojo", l: "Rojo" }, { v: "azul", l: "Azul" }], b ? b.tema : "rojo") + "</div>" +
         fld("Orden", input("orden", b ? b.orden : 0, "number")) +
       "</div>" +
@@ -1425,6 +1433,8 @@
         titulo: f.get("titulo"), subtitulo: f.get("subtitulo") || null, boton: f.get("boton") || "Ver más",
         enlace: f.get("enlace") || null, etiqueta: f.get("etiqueta") || null, keywords: f.get("keywords") || null,
         imagen: f.get("imagen") || null, tema: f.get("tema"), orden: Number(f.get("orden")) || 0, activo: !!f.get("activo"),
+        chip: f.get("chip") || null, chipMostrar: !!f.get("chipMostrar"),
+        off: f.get("off") || null, offMostrar: !!f.get("offMostrar"),
       };
       if (!datos.titulo) { toast("El título es obligatorio", false); return; }
       try {

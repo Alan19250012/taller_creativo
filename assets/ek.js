@@ -906,6 +906,21 @@
     });
   }
 
+  // Sello inferior del banner: "Desde $X" automático o texto personalizado.
+  function chipBanner(b, d) {
+    if (b.chipMostrar === false) return "";
+    if (b.chip) return '<span class="ek-hero__chip"><i class="bi bi-tag-fill"></i> ' + esc(b.chip) + "</span>";
+    if (d) return '<span class="ek-hero__chip"><i class="bi bi-tag-fill"></i> Desde ' + money(d.desde) + "</span>";
+    return '<span class="ek-hero__chip"><i class="bi bi-hand-thumbs-up-fill"></i> Hecho a mano</span>';
+  }
+  // Esquina superior: "Hasta -X%" automático o texto personalizado.
+  function offBanner(b, d) {
+    if (b.offMostrar === false) return "";
+    if (b.off) return '<span class="ek-hero__off">' + esc(b.off) + "</span>";
+    if (d && d.off >= 15) return '<span class="ek-hero__off">Hasta -' + d.off + "%</span>";
+    return "";
+  }
+
   function initHome() {
     aplicarBeneficios();
     aplicarHomeSecciones();
@@ -931,8 +946,8 @@
           '<div class="ek-hero__media">' +
             '<img src="' + im.src + '" data-hotlink="' + im.hot + '" alt="' + esc(b.n) + '" ' +
               (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async" width="1200" height="900" onerror="EK_imgSwap(this)">' +
-            (d ? '<span class="ek-hero__chip"><i class="bi bi-tag-fill"></i> Desde ' + money(d.desde) + "</span>" : '<span class="ek-hero__chip"><i class="bi bi-hand-thumbs-up-fill"></i> Hecho a mano</span>') +
-            (d && d.off >= 15 ? '<span class="ek-hero__off">Hasta -' + d.off + "%</span>" : "") +
+            chipBanner(b, d) +
+            offBanner(b, d) +
           "</div>" +
         "</article>";
       }).join("");
