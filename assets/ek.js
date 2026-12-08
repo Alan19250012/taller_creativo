@@ -511,12 +511,20 @@
     return n;
   }
 
-  /* ---- Franja superior (cinta de avisos) editable desde Configuración ---- */
+  /* ---- Franja superior (cinta de avisos) editable desde el Constructor ---- */
+  var DEFAULT_CINTA = [
+    "🎄 Navidad · Nov-Dic",
+    "🚚 Envío gratis desde $999",
+    "🎓 Promo graduación: 1 pin gratis por oso",
+    "🎁 Botella personalizada + llavero GRATIS",
+  ];
   function initCinta() {
     var track = $("#ek-cinta");
     if (!track) return;
-    var items = (C.cinta && C.cinta.length) ? C.cinta : null;
-    if (!items) return;   // si no hay avisos configurados, se mantiene el HTML fijo
+    var items;
+    if (C.cinta == null) items = DEFAULT_CINTA;
+    else if (!C.cinta.length) { track.parentNode.style.display = "none"; return; }
+    else items = C.cinta;
     var html = items.map(function (t) { return '<span class="ek-topbar__item">' + esc(t) + "</span>"; }).join("");
     track.innerHTML = html + html;   // duplicado para que el bucle sea continuo
   }
@@ -863,9 +871,9 @@
   }
 
   // Píldoras de confianza del banner (hasta 3, configurables).
-  function trustPills() {
-    var items = (C.heroTrust && C.heroTrust.length)
-      ? C.heroTrust
+  function trustPills(trust) {
+    var items = (trust && trust.length)
+      ? trust
       : [
           { icono: "🚚", texto: "Envío gratis desde " + money(C.envioGratisDesde) },
           { icono: "🎨", texto: "100% personalizable" },
@@ -941,7 +949,7 @@
               '<a class="ek-btn ek-btn--rojo ek-btn--lg" href="' + b.link + '">' + esc(b.cta) + ' <i class="bi bi-arrow-right"></i></a>' +
               '<a class="ek-btn ek-btn--blanco ek-btn--lg" href="' + waLink("Hola, quiero cotizar: " + b.n) + '" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Cotizar</a>' +
             "</div>" +
-            trustPills() +
+            trustPills(b.trust) +
           "</div>" +
           '<div class="ek-hero__media">' +
             '<img src="' + im.src + '" data-hotlink="' + im.hot + '" alt="' + esc(b.n) + '" ' +

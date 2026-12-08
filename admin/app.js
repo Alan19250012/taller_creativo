@@ -1386,6 +1386,7 @@
         fld("Etiqueta de descuento <span class=hint>(esquina superior · vacío = automático, ej. Hasta -18%)</span>", input("off", b ? (b.off || "") : "")) +
         check("offMostrar", b ? b.offMostrar !== false : true, "Mostrar etiqueta de descuento") +
       "</div>" +
+      fld("Confianza del banner (máx. 3) <span class=hint>(textos bajo el botón · vacío = por defecto)</span>", '<div id="banner-trust"></div>') +
       '<div class="row">' +
         '<div class="field"><label>Tema</label>' + select("tema", [{ v: "rojo", l: "Rojo" }, { v: "azul", l: "Azul" }], b ? b.tema : "rojo") + "</div>" +
         fld("Orden", input("orden", b ? b.orden : 0, "number")) +
@@ -1394,6 +1395,7 @@
       '<div class="modal__ft"><button type="button" class="btn btn--ghost" data-cerrar>Cancelar</button><button class="btn btn--rojo" type="submit">Guardar</button></div>' +
       "</form>";
     modal(b ? "Editar banner" : "Nuevo banner", body);
+    var editorTrust = initBannerTrust(b ? (b.trust || []) : []);
 
     function actualizarEnlace() {
       var t = $("#banner-tipo").value;
@@ -1435,6 +1437,7 @@
         imagen: f.get("imagen") || null, tema: f.get("tema"), orden: Number(f.get("orden")) || 0, activo: !!f.get("activo"),
         chip: f.get("chip") || null, chipMostrar: !!f.get("chipMostrar"),
         off: f.get("off") || null, offMostrar: !!f.get("offMostrar"),
+        trust: editorTrust ? editorTrust.getValor() : [],
       };
       if (!datos.titulo) { toast("El título es obligatorio", false); return; }
       try {
@@ -2071,7 +2074,7 @@
   }
   function mapaHome() {
     var filas = [
-      ["Cinta de avisos (barra que se mueve)", "configuracion", "Configuración"],
+      ["Cinta de avisos (barra que se mueve)", "constructor", "Constructor (Controles de la portada)"],
       ["Cabecera (logo, buscador, cuenta)", "configuracion", "Configuración"],
       ["Menú de categorías", "categorias", "Categorías"],
       ["Carrusel de banners", "banners", "Banners"],
@@ -2102,7 +2105,7 @@
     return '<div class="card"><h2>Controles de la portada</h2>' +
       '<p class="muted">Avisos de la barra superior, confianza del banner, beneficios y secciones fijas (mostrar/ocultar y editar textos). Los cambios se reflejan al publicar.</p>' +
       '<h3 style="margin:12px 0 4px">Avisos de la barra superior</h3><div id="editor-cinta"></div>' +
-      '<h3 style="margin:12px 0 4px">Confianza del banner (máx. 3)</h3><div id="editor-heroTrust"></div>' +
+      '' +
       '<h3 style="margin:12px 0 4px">Beneficios (debajo del banner)</h3><div id="editor-beneficios"></div>' +
       '<h3 style="margin:12px 0 4px">Secciones de la portada</h3><div id="editor-homeSecciones"></div>' +
       '<button class="btn btn--rojo" id="btn-guardar-portada" style="margin-top:12px"><i class="bi bi-check-lg"></i> Guardar controles</button>' +
@@ -2111,7 +2114,7 @@
 
   async function guardarControlesPortada() {
     try {
-      var claves = ["cinta", "heroTrust", "beneficios", "homeSecciones"];
+      var claves = ["cinta", "beneficios", "homeSecciones"];
       for (var i = 0; i < claves.length; i++) {
         var k = claves[i];
         var val = editoresJSON[k] ? editoresJSON[k].getJSON() : "[]";
@@ -2179,7 +2182,6 @@
     });
 
     initEditorCinta(constructorCfgMap);
-    initEditorHeroTrust(constructorCfgMap);
     initEditorBeneficios(constructorCfgMap);
     initEditorHomeSecciones(constructorCfgMap);
     var btnGP = $("#btn-guardar-portada");
@@ -2541,6 +2543,7 @@
     var lista = [];
     try { lista = JSON.parse(mapa.cinta || "[]"); } catch (e) { lista = []; }
     if (!Array.isArray(lista)) lista = [];
+    if (!lista.length) lista = ["🎄 Navidad · Nov-Dic", "🚚 Envío gratis desde $999", "🎓 Promo graduación: 1 pin gratis por oso", "🎁 Botella personalizada + llavero GRATIS"];
     function pintar() {
       cont.innerHTML = lista.map(function (v, i) {
         return '<div class="cfg-fila"><input class="cinta-val" data-i="' + i + '" value="' + esc(v) + '" placeholder="Ej. 🎄 Navidad · Nov-Dic">' +
@@ -2737,6 +2740,39 @@
     });
     pintar();
     editoresJSON.heroTrust = { getJSON: function () { return JSON.stringify(lista.filter(function (x) { return (x.texto || x.icono || "").trim(); })); } };
+  }
+
+  // Confianza del banner, PER BANNER (máx. 3). Devuelve { getValor }.
+  function initBannerTrust(inicial) {
+    var cont = $("#banner-trust");
+    if (!cont) return { getValor: function () { return []; } };
+    var lista = (Array.isArray(inicial) ? inicial : []).slice(0, 3).map(function (t) {
+      return { icono: (t && t.icono) || "", texto: (t && t.texto) || "" };
+    });
+    function pintar() {
+      cont.innerHTML = lista.map(function (it, i) {
+        return '<div class="cfg-fila">' +
+          '<input class="bt-icono" data-i="' + i + '" value="' + esc(it.icono) + '" placeholder="Emoji o URL de icono" style="flex:0 0 150px">' +
+          '<input class="bt-texto" data-i="' + i + '" value="' + esc(it.texto) + '" placeholder="Texto (ej. Envío gratis desde $999)">' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-subir="' + i + '" title="Subir icono"><i class="bi bi-image"></i></button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-quitar="' + i + '"><i class="bi bi-x-lg"></i></button></div>';
+      }).join("") +
+        (lista.length < 3 ? '<button type="button" class="btn btn--sm btn--ghost" data-agregar><i class="bi bi-plus-lg"></i> Agregar (máx. 3)</button>' : '') +
+        '<p class="hint" style="margin-top:6px">Máximo 3 textos para este banner. Vacío = se usan los textos por defecto.</p>';
+    }
+    cont.addEventListener("input", function (e) {
+      var t = e.target;
+      if (t.classList.contains("bt-icono")) lista[+t.getAttribute("data-i")].icono = t.value;
+      else if (t.classList.contains("bt-texto")) lista[+t.getAttribute("data-i")].texto = t.value;
+    });
+    cont.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-agregar")) { if (lista.length >= 3) return; lista.push({ icono: "", texto: "" }); pintar(); }
+      else if (b.hasAttribute("data-quitar")) { lista.splice(+b.getAttribute("data-quitar"), 1); pintar(); }
+      else if (b.hasAttribute("data-subir")) { var i = +b.getAttribute("data-subir"); subirIcono(function (url) { lista[i].icono = url; pintar(); }); }
+    });
+    pintar();
+    return { getValor: function () { return lista.filter(function (x) { return (x.texto || x.icono || "").trim(); }); } };
   }
 
   // Beneficios debajo del banner (icono + título + subtítulo).

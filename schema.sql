@@ -242,6 +242,7 @@ CREATE TABLE "Banner" (
   "chipMostrar" BOOLEAN NOT NULL DEFAULT true,
   "off" TEXT,
   "offMostrar" BOOLEAN NOT NULL DEFAULT true,
+  "trust" JSONB,
   "tema" TEXT NOT NULL DEFAULT 'rojo',
   "orden" INTEGER NOT NULL DEFAULT 0,
   "activo" BOOLEAN NOT NULL DEFAULT true,
