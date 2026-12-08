@@ -794,16 +794,19 @@
         '<button class="ek-ci__x" data-quitar="' + esc(l.x.k) + '" aria-label="Eliminar"><i class="bi bi-trash3"></i></button>' +
       "</div>";
     }).join("");
-    var falta = Math.max(0, C.envioGratisDesde - (t.sub - t.descu));
+    var egOn = C.envioGratisActivo !== false;
+    var falta = egOn ? Math.max(0, C.envioGratisDesde - (t.sub - t.descu)) : 0;
     pie.innerHTML =
       '<div class="ek-cdsum">' +
         '<div class="r"><span>Subtotal</span><b>' + money(t.sub) + "</b></div>" +
         (t.descu ? '<div class="r ok"><span>Descuento ' + esc(t.cuponTxt) + "</span><b>−" + money(t.descu) + "</b></div>" : "") +
         '<div class="r"><span>Envío</span><b>' + (t.envio ? money(t.envio) : "GRATIS") + "</b></div>" +
       "</div>" +
-      (falta > 0
-        ? '<div class="ek-progress"><i style="width:' + Math.min(100, (t.sub - t.descu) / C.envioGratisDesde * 100) + '%"></i></div><small class="ek-muted">Te faltan <b>' + money(falta) + "</b> para el envío gratis 🚚</small>"
-        : "<small style='color:var(--wa-osc);font-weight:700'>🎉 ¡Tienes envío gratis!</small>") +
+      (egOn
+        ? (falta > 0
+            ? '<div class="ek-progress"><i style="width:' + Math.min(100, (t.sub - t.descu) / C.envioGratisDesde * 100) + '%"></i></div><small class="ek-muted">Te faltan <b>' + money(falta) + "</b> para el envío gratis 🚚</small>"
+            : "<small style='color:var(--wa-osc);font-weight:700'>🎉 ¡Tienes envío gratis!</small>")
+        : "") +
       '<div class="ek-cdtot"><span>Total</span><b>' + money(t.total) + "</b></div>" +
       '<a class="ek-btn ek-btn--wa ek-btn--block" id="ek-cd-wa" target="_blank" rel="noopener" href="' + waLink(mensajePedido(t)) + '"><i class="bi bi-whatsapp"></i> Pedir por WhatsApp</a>' +
       '<div class="ek-cdpay">' +
@@ -1470,7 +1473,7 @@
       '<div class="ek-buy__price"><span class="ek-price" id="ek-live-precio">' + money(p.p) + "</span>" +
       (off ? '<span class="ek-price--old">' + money(p.a) + '</span><span class="ek-price--off">Ahorras ' + money(p.a - p.p) + " (-" + off + "%)</span>" : "") + "</div>" +
       (esDistribuidor() ? '<div style="color:var(--azul);font-weight:800;font-size:1.8rem;margin-bottom:6px" id="ek-live-pd"' + (p.pd ? "" : " hidden") + '>Precio distribuidor: ' + money(p.pd || 0) + "</div>" : "") +
-      '<div class="ek-buy__msi"><i class="bi bi-credit-card-2-front"></i> ' + esc(C.mesesSinIntereses) + "</div>" +
+      (C.msiActivo !== false ? '<div class="ek-buy__msi"><i class="bi bi-credit-card-2-front"></i> ' + esc(C.mesesSinIntereses) + "</div>" : "") +
       '<div class="ek-stockbar' + (p.st <= 10 ? " poco" : "") + '" id="ek-live-stockbar"><i style="width:' + Math.max(6, Math.min(100, Math.round(p.st / 120 * 100))) + '%"></i></div>' +
       "<small class='ek-muted' id='ek-live-stocktext'>" + (p.st > 0 ? "Quedan <b>" + nf(p.st) + "</b> piezas · " + nf(p.v) + " ya vendidas" : "Agotado por ahora: te avisamos cuando llegue") + "</small>" +
       '<div class="ek-opt"><div class="ek-opt__l"><span>Tamaño / Talla</span><span class="ek-muted" id="ek-talla-sel">' + esc(tallasChips[0] || "") + "</span></div>" +
@@ -1484,7 +1487,7 @@
       '<a class="ek-btn ek-btn--ghost ek-btn--lg" href="carrito.html"><i class="bi bi-cart3"></i> Ver carrito</a>' +
       '<a class="ek-btn ek-btn--wa ek-btn--lg" id="ek-wa" target="_blank" rel="noopener" href="' + waLink("Hola, quiero: " + p.n + " (" + money(p.p) + ")") + '"><i class="bi bi-whatsapp"></i> Comprar por WhatsApp</a>' +
       "</div>" +
-      '<div class="ek-trust"><div><i class="bi bi-truck"></i>Envío gratis<br>desde ' + money(C.envioGratisDesde) + "</div>" +
+      '<div class="ek-trust">' + (C.envioGratisActivo !== false ? '<div><i class="bi bi-truck"></i>Envío gratis<br>desde ' + money(C.envioGratisDesde) + "</div>" : "") +
       '<div><i class="bi bi-palette"></i>Personalizado<br>a tu gusto</div>' +
       '<div><i class="bi bi-shield-check"></i>Pago seguro<br>SPEI · tarjeta</div></div></div>');
     enc.push("</div>");
@@ -1508,10 +1511,10 @@
       '<div class="ek-spec"><i class="bi bi-check-circle-fill"></i><span><b>SKU</b><small>EK-' + p.s.slice(0, 14).toUpperCase() + "</small></span></div>" +
       "</div></div>" +
       '<div class="ek-panel" data-panel="2"><div class="ek-specs">' +
-      '<div class="ek-spec"><i class="bi bi-truck"></i><span><b>Envíos a todo México</b><small>Paquetería 2 a 5 días hábiles. Gratis desde ' + money(C.envioGratisDesde) + ".</small></span></div>" +
+      '<div class="ek-spec"><i class="bi bi-truck"></i><span><b>Envíos a todo México</b><small>Paquetería 2 a 5 días hábiles.' + (C.envioGratisActivo !== false ? ' Gratis desde ' + money(C.envioGratisDesde) + "." : "") + "</small></span></div>" +
       '<div class="ek-spec"><i class="bi bi-shop"></i><span><b>Entrega local</b><small>' + esc(C.direccion) + "</small></span></div>" +
       '<div class="ek-spec"><i class="bi bi-cash-coin"></i><span><b>Transferencia SPEI</b><small>' + esc(C.pagos.spei.banco) + " · " + esc(C.pagos.spei.titular) + "</small></span></div>" +
-      '<div class="ek-spec"><i class="bi bi-credit-card"></i><span><b>Tarjeta</b><small>Mercado Pago y Clip. ' + esc(C.mesesSinIntereses) + "</small></span></div>" +
+      '<div class="ek-spec"><i class="bi bi-credit-card"></i><span><b>Tarjeta</b><small>Mercado Pago y Clip.' + (C.msiActivo !== false ? ' ' + esc(C.mesesSinIntereses) : "") + "</small></span></div>" +
       '<div class="ek-spec"><i class="bi bi-clock-history"></i><span><b>Tiempos</b><small>Existencias 24-48 h. Personalizados 3 a 7 días hábiles.</small></span></div>' +
       '<div class="ek-spec"><i class="bi bi-arrow-repeat"></i><span><b>Cambios</b><small>Aceptamos cambios por defecto de fabricación.</small></span></div>' +
       "</div></div>" +
@@ -1640,7 +1643,7 @@
       }
     }
     var base = sub - descu;
-    var envio = (base >= C.envioGratisDesde || envioGratis || sub === 0) ? 0 : C.envio;
+    var envio = ((C.envioGratisActivo !== false && base >= C.envioGratisDesde) || envioGratis || sub === 0) ? 0 : C.envio;
     var impuestos = (C.impuestos || []).map(function (t) {
       var tasa = Number(t.tasa) || 0;
       return { nombre: t.nombre || "Impuesto", tasa: tasa, monto: base * tasa / 100 };
@@ -1689,15 +1692,18 @@
           "<small class='ek-muted'>" + l.p.st + " en stock</small></div></div>";
       }).join("");
 
-      var falta = Math.max(0, C.envioGratisDesde - (t.sub - t.descu));
+      var egOn = C.envioGratisActivo !== false;
+      var falta = egOn ? Math.max(0, C.envioGratisDesde - (t.sub - t.descu)) : 0;
       $("#ek-resumen").innerHTML = "<h3>Resumen del pedido</h3>" +
         '<div class="ek-summary__r"><span>Artículos (' + t.piezas + ")</span><b>" + money(t.sub) + "</b></div>" +
         (t.descu ? '<div class="ek-summary__r" style="color:var(--wa-osc)"><span>Descuento ' + esc(t.cuponTxt) + "</span><b>−" + money(t.descu) + "</b></div>" : "") +
         '<div class="ek-summary__r"><span>Envío</span><b>' + (t.envio ? money(t.envio) : "GRATIS") + "</b></div>" +
         (t.impuestos || []).map(function (im) { return '<div class="ek-summary__r"><span>' + esc(im.nombre) + " (" + im.tasa + "%)</span><b>" + money(im.monto) + "</b></div>"; }).join("") +
-        (falta > 0 ? '<div class="ek-progress"><i style="width:' + Math.min(100, (t.sub - t.descu) / C.envioGratisDesde * 100) + '%"></i></div>' +
-          "<small class='ek-muted'>Te faltan <b>" + money(falta) + "</b> para el envío gratis 🚚</small>"
-          : "<small style='color:var(--wa-osc);font-weight:700'>🎉 ¡Felicidades! Tienes envío gratis</small>") +
+        (egOn
+          ? (falta > 0 ? '<div class="ek-progress"><i style="width:' + Math.min(100, (t.sub - t.descu) / C.envioGratisDesde * 100) + '%"></i></div>' +
+              "<small class='ek-muted'>Te faltan <b>" + money(falta) + "</b> para el envío gratis 🚚</small>"
+              : "<small style='color:var(--wa-osc);font-weight:700'>🎉 ¡Felicidades! Tienes envío gratis</small>")
+          : "") +
         '<div class="ek-coupon"><input id="ek-cupon" placeholder="Código de descuento" value="' + esc(t.cuponTxt) + '"><button class="ek-btn ek-btn--ghost ek-btn--sm" id="ek-aplica">Aplicar</button></div>' +
         '<div class="ek-summary__tot"><span>Total</span><span class="ek-price">' + money(t.total) + "</span></div>" +
         '<a class="ek-btn ek-btn--wa ek-btn--block ek-btn--lg ek-mt" id="ek-checkout" target="_blank" rel="noopener" href="' + waLink(mensajePedido(t)) + '"><i class="bi bi-whatsapp"></i> Enviar pedido por WhatsApp</a>' +

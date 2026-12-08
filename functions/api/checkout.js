@@ -92,18 +92,19 @@ export async function onRequestPost(context) {
   // 3) Envío desde Configuracion
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
   if (descuento > subtotal) descuento = subtotal;
-  let envioFinal = 0, envioGratisDesde = Infinity, impuestos = [];
+  let envioFinal = 0, envioGratisDesde = Infinity, envioGratisActivo = true, impuestos = [];
   try {
     const confRows = await supabase(env, "/rest/v1/Configuracion?select=clave,valor");
     const conf = {};
     (confRows || []).forEach((c) => { conf[c.clave] = c.valor; });
     envioFinal = Number(conf.envio) || 0;
     envioGratisDesde = Number(conf.envioGratisDesde) || Infinity;
+    envioGratisActivo = conf.envioGratisActivo !== "false";
     try { impuestos = JSON.parse(conf.impuestos || "[]"); } catch (e) { impuestos = []; }
   } catch (e) { /* envío 0 si no hay configuración */ }
 
   const base = subtotal - descuento;
-  if (envioGratis || base >= envioGratisDesde) envioFinal = 0;
+  if (envioGratis || (envioGratisActivo && base >= envioGratisDesde)) envioFinal = 0;
   const impuestosMonto = impuestos.map(function (t) {
     var tasa = Number(t.tasa) || 0;
     return { nombre: t.nombre || "Impuesto", tasa: tasa, monto: base * tasa / 100 };
