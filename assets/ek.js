@@ -893,8 +893,8 @@
   // Sección de beneficios debajo del banner (configurable; lista vacía = se oculta).
   function aplicarBeneficios() {
     var ben = $("#ek-benefits");
-    if (!ben || !C.beneficios) return;
-    if (!C.beneficios.length) { ben.style.display = "none"; return; }
+    if (!ben) return;
+    if (C.beneficiosMostrar === false || !C.beneficios || !C.beneficios.length) { ben.style.display = "none"; return; }
     ben.innerHTML = C.beneficios.map(function (b) {
       return '<div class="ek-benefit">' + iconoHTML(b.icono) + '<div><b>' + esc(b.titulo || "") + "</b><small>" + esc(b.subtitulo || "") + "</small></div></div>";
     }).join("");

@@ -2126,7 +2126,9 @@
       '<p class="muted">Avisos de la barra superior, confianza del banner, beneficios y secciones fijas (mostrar/ocultar y editar textos). Los cambios se reflejan al publicar.</p>' +
       '<h3 style="margin:12px 0 4px">Avisos de la barra superior</h3><div id="editor-cinta"></div>' +
       '' +
-      '<h3 style="margin:12px 0 4px">Beneficios (debajo del banner)</h3><div id="editor-beneficios"></div>' +
+      '<h3 style="margin:12px 0 4px">Beneficios (debajo del banner)</h3>' +
+      '<label class="check" style="margin-bottom:8px;display:block"><input type="checkbox" id="chk-beneficios-mostrar"' + (constructorCfgMap.beneficiosMostrar !== "false" ? " checked" : "") + '> Mostrar beneficios</label>' +
+      '<div id="editor-beneficios"></div>' +
       '<h3 style="margin:12px 0 4px">Secciones de la portada</h3><div id="editor-homeSecciones"></div>' +
       '<button class="btn btn--rojo" id="btn-guardar-portada" style="margin-top:12px"><i class="bi bi-check-lg"></i> Guardar controles</button>' +
       "</div>";
@@ -2142,6 +2144,12 @@
         if (existe) await supa("PATCH", "/rest/v1/Configuracion?id=eq." + existe.id, { valor: val });
         else await supa("POST", "/rest/v1/Configuracion", { clave: k, valor: val });
       }
+      // Mostrar/ocultar la franja de beneficios
+      var chkBen = $("#chk-beneficios-mostrar");
+      var mostrarBen = chkBen && chkBen.checked ? "true" : "false";
+      var existeBen = constructorCfgRows.find(function (c) { return c.clave === "beneficiosMostrar"; });
+      if (existeBen) await supa("PATCH", "/rest/v1/Configuracion?id=eq." + existeBen.id, { valor: mostrarBen });
+      else await supa("POST", "/rest/v1/Configuracion", { clave: "beneficiosMostrar", valor: mostrarBen });
       toast("Controles guardados. Pulsa 'Publicar cambios' para verlos en la tienda.");
     } catch (err) { toast(err.message, false); }
   }
