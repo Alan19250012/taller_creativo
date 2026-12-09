@@ -2166,7 +2166,38 @@
     document.body.classList.toggle("ek-modo-catalogo", solo);
   }
 
+  // Pantalla de mantenimiento (solo el admin puede ver la tienda).
+  function mostrarMantenimiento() {
+    if (document.getElementById("ek-mant")) return;
+    var ov = document.createElement("div");
+    ov.id = "ek-mant";
+    ov.innerHTML =
+      '<div class="ek-mant__card">' +
+        '<img src="img/logo/logo-taller-creativo-ek.png" alt="' + esc(C.marca) + '" style="width:170px;height:auto;display:block;margin:0 auto" onerror="this.style.display=\'none\'">' +
+        "<h1>Estamos en mantenimiento</h1>" +
+        "<p>Volvemos pronto 🛠️</p>" +
+        '<div class="ek-mant__btns">' +
+          '<a class="ek-btn ek-btn--wa" href="https://wa.me/525562208987?text=Hola%2C%20necesito%20ayuda" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>' +
+          '<a class="ek-btn ek-btn--ghost" href="mailto:tallercreativoek@gmail.com"><i class="bi bi-envelope"></i> Correo</a>' +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(ov);
+  }
+
+  function aplicarMantenimiento() {
+    if (C.mantenimiento !== true) return false;
+    var tok = null;
+    try { tok = localStorage.getItem("ek_admin_token"); } catch (e) {}
+    if (!tok) { mostrarMantenimiento(); return true; }
+    fetch("/api/me", { headers: { authorization: "Bearer " + tok } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!(d.ok && d.usuario && d.usuario.rol === "ADMINISTRADOR")) mostrarMantenimiento(); })
+      .catch(function () { mostrarMantenimiento(); });
+    return false;
+  }
+
   function arrancar() {
+    if (aplicarMantenimiento()) return;
     initGlobal();
     aplicarModoFooter();
     initCinta();

@@ -497,6 +497,12 @@ ul{margin:0;padding:0;list-style:none}
 body.ek-modo-catalogo .ek-footer__bottom > div:not(.ek-pay){display:none}
 body.ek-modo-catalogo .ek-pay{display:none}
 body.ek-modo-catalogo #ek-foot-legal{display:none}
+/* Pantalla de mantenimiento */
+#ek-mant{position:fixed;inset:0;z-index:99999;background:#f5f6fa;display:flex;align-items:center;justify-content:center;padding:24px}
+.ek-mant__card{background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.12);max-width:520px;width:100%;padding:42px 32px;text-align:center}
+.ek-mant__card h1{font-size:1.55rem;margin:18px 0 6px}
+.ek-mant__card p{color:#6b7280;margin:0 0 24px;font-size:1.02rem}
+.ek-mant__btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ek-buy{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:26px;box-shadow:var(--sombra)}
 .ek-buy__title{font-size:clamp(1.4rem,2.6vw,2rem);margin:8px 0 10px}
 .ek-buy__price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 6px}

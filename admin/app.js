@@ -624,7 +624,7 @@
     var cont = $("#contenido");
     cont.innerHTML = '<div class="card"><p class="muted">Cargando…</p></div>';
     try {
-      var [prods, peds, res, users, cats, arts, cots] = await Promise.all([
+      var [prods, peds, res, users, cats, arts, cots, manto] = await Promise.all([
         supa("GET", "/rest/v1/Producto?select=id,nombre,vendidos,precioMinorista&order=vendidos.desc"),
         supa("GET", "/rest/v1/Pedido?select=id,estado,total"),
         supa("GET", "/rest/v1/Resena?select=id,aprobada"),
@@ -632,7 +632,10 @@
         supa("GET", "/rest/v1/Categoria?select=id"),
         supa("GET", "/rest/v1/Articulo?select=id,publicado"),
         supa("GET", "/rest/v1/Cotizacion?select=id,estado"),
+        supa("GET", "/rest/v1/Configuracion?clave=eq.mantenimiento&select=id,clave,valor"),
       ]);
+      var mantoRow = (manto && manto[0]) ? manto[0] : null;
+      var mantActivo = !!(mantoRow && mantoRow.valor === "true");
       var cotsPend = cots.filter(function (c) { return c.estado === "PENDIENTE"; }).length;
       var pend = peds.filter(function (p) { return p.estado === "PENDIENTE"; }).length;
       var resPend = res.filter(function (r) { return !r.aprobada; }).length;
@@ -657,8 +660,24 @@
           "<h2>Cómo funciona</h2>" +
           '<p class="muted">Los cambios se escriben en Supabase. <b>Publicar cambios</b> regenera el catálogo/interfaz y redeploya (1-3 min). Stock, reseñas, calificación, ventas y pedidos se actualizan <b>en tiempo real</b>.</p>' +
           '<button class="btn btn--rojo" id="btn-publicar-2"><i class="bi bi-cloud-arrow-up"></i> Publicar cambios ahora</button>' +
+        "</div>" +
+        '<div class="card">' +
+          "<h2>Mantenimiento</h2>" +
+          '<p class="muted">' + (mantActivo
+            ? "La tienda pública está en <b>mantenimiento</b>: solo tú (administrador) puedes verla."
+            : "La tienda está <b>visible</b> para todos los visitantes.") + "</p>" +
+          '<button class="btn ' + (mantActivo ? 'btn--ghost' : 'btn--rojo') + '" id="btn-mantenimiento"><i class="bi ' + (mantActivo ? 'bi-play' : 'bi-pause') + '"></i> ' + (mantActivo ? 'Desactivar mantenimiento' : 'Activar mantenimiento') + "</button>" +
         "</div>";
       $("#btn-publicar-2").onclick = function () { $("#btn-publicar").click(); };
+      $("#btn-mantenimiento").onclick = async function () {
+        try {
+          var nuevo = mantActivo ? "false" : "true";
+          if (mantoRow) await supa("PATCH", "/rest/v1/Configuracion?id=eq." + mantoRow.id, { valor: nuevo });
+          else await supa("POST", "/rest/v1/Configuracion", { clave: "mantenimiento", valor: nuevo });
+          toast(nuevo === "true" ? "Mantenimiento activado. Pulsa 'Publicar cambios' para actualizar la tienda." : "Mantenimiento desactivado. Pulsa 'Publicar cambios' para actualizar la tienda.");
+          renderDashboard();
+        } catch (e) { toast(e.message, false); }
+      };
     } catch (e) {
       cont.innerHTML = '<div class="card"><div class="empty">Error: ' + esc(e.message) + "</div></div>";
     }
@@ -2409,6 +2428,7 @@
     { clave: "pagos", label: "Pagos (JSON)", tipo: "json", g: "Precios y envío" },
     { clave: "suspension", label: "Suspender ventas en línea (modo catálogo)", tipo: "bool", g: "Ventas y pagos" },
     { clave: "loginDeshabilitado", label: "Desactivar inicio de sesión y usuarios", tipo: "bool", g: "Ventas y pagos" },
+    { clave: "mantenimiento", label: "Modo mantenimiento", tipo: "bool", g: "Ventas y pagos" },
     { clave: "talleres", label: "Talleres (JSON)", tipo: "json", g: "Precios y envío" },
     { clave: "porPagina", label: "Artículos por página", tipo: "number", g: "Catálogo e imágenes" },
     { clave: "modoImagenes", label: "Modo de imágenes (auto|hotlink|local)", tipo: "text", g: "Catálogo e imágenes" },
@@ -2449,6 +2469,7 @@
     pagos: "Métodos de pago y datos bancarios (SPEI, etc.).",
     suspension: "Activa el modo catálogo: oculta los pagos en línea y manda la compra a WhatsApp.",
     loginDeshabilitado: "Desactiva el inicio de sesión y el registro de clientes en la tienda (el administrador sí puede entrar).",
+    mantenimiento: "Muestra una pantalla de 'Estamos en mantenimiento' a los visitantes (solo el administrador puede ver la tienda).",
     talleres: "Lista de talleres o sucursales.",
     porPagina: "Cantidad de productos por página en el catálogo.",
     modoImagenes: "De dónde se toman las imágenes (auto, hotlink o local).",
