@@ -448,6 +448,11 @@ ul{margin:0;padding:0;list-style:none}
   background-repeat:no-repeat;background-position:right 13px center;transition:border-color var(--t)}
 .ek-select:focus{outline:0;border-color:var(--azul)}
 .ek-chiplist{display:flex;flex-wrap:wrap;gap:7px}
+.ek-filtros-top{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;
+  background:#fff;border:1px solid var(--linea);border-radius:var(--radio)}
+.ek-filtro-grp{display:flex;flex-direction:column;gap:7px}
+.ek-filtro-grp__lbl{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gris)}
+.ek-filtros-top:empty{display:none}
 .ek-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:var(--radio-pill);
   border:1.6px solid var(--linea);background:#fff;font-size:.82rem;font-weight:600;transition:all var(--t)}
 .ek-chip:hover{border-color:var(--rojo);color:var(--rojo);transform:translateY(-2px)}

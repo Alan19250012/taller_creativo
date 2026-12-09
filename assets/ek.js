@@ -1198,6 +1198,8 @@
         '<button class="ek-chip' + (F.fav ? " is-on" : "") + '" data-favf="1"><i class="bi bi-heart-fill"></i> Mis favoritos (' + favs().length + ")</button>" +
         "</div></div></div>";
       aside.innerHTML = html;
+      var topF = $("#ek-filtros-top");
+      if (topF) topF.innerHTML = buildFiltrosTop();
       /* Deja abiertas las categorías activas y sus subcategorías marcadas */
       $$(".ek-catwrap", aside).forEach(function (w) {
         var b = $("[data-cat]", w), s = $("[data-sub]", w);
@@ -1209,36 +1211,58 @@
         }
       });
     }
+    /* Filtros rápidos horizontales (precio, color, talla, calificación, otros) */
+    function buildFiltrosTop() {
+      return '<div class="ek-filtro-grp"><span class="ek-filtro-grp__lbl">Precio</span><div class="ek-chiplist">' +
+        [[0, 200], [200, 500], [500, 1000], [1000, 99999]].map(function (r) {
+          return '<button class="ek-chip" data-rango="' + r[0] + "," + r[1] + '">' + money(r[0]) + " – " + (r[1] > 90000 ? "+" : money(r[1])) + "</button>";
+        }).join("") + "</div></div>" +
+        '<div class="ek-filtro-grp"><span class="ek-filtro-grp__lbl">Color</span><div class="ek-chiplist">' +
+        colores.map(function (c) { return '<button class="ek-chip' + (F.col.indexOf(c) > -1 ? " is-on" : "") + '" data-color="' + esc(c) + '">' + esc(c) + "</button>"; }).join("") + "</div></div>" +
+        '<div class="ek-filtro-grp"><span class="ek-filtro-grp__lbl">Talla</span><div class="ek-chiplist">' +
+        tallas.map(function (t) { return '<button class="ek-chip' + (F.t.indexOf(t) > -1 ? " is-on" : "") + '" data-talla="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div></div>" +
+        '<div class="ek-filtro-grp"><span class="ek-filtro-grp__lbl">Calificación</span><div class="ek-chiplist">' +
+        [4.8, 4.5, 4].map(function (r) { return '<button class="ek-chip' + (F.est === r ? " is-on" : "") + '" data-est="' + r + '">★ ' + r + " o más</button>"; }).join("") + "</div></div>" +
+        '<div class="ek-filtro-grp"><span class="ek-filtro-grp__lbl">Otros</span><div class="ek-chiplist">' +
+        '<button class="ek-chip' + (F.disp ? " is-on" : "") + '" data-disp="1"><i class="bi bi-box-seam"></i> Disponibles</button>' +
+        '<button class="ek-chip' + (F.badge === "promo" ? " is-on" : "") + '" data-badge="promo">🔥 Oferta</button>' +
+        '<button class="ek-chip' + (F.badge === "nuevo" ? " is-on" : "") + '" data-badge="nuevo">✨ Nuevo</button>' +
+        '<button class="ek-chip' + (F.badge === "top" ? " is-on" : "") + '" data-badge="top">★ Top</button>' +
+        "</div></div>";
+    }
     /* Los manejadores se registran UNA sola vez (delegación de eventos) */
-    if (aside) aside.addEventListener("input", function (e) {
+    function onFiltrosInput(e) {
       if (e.target.id === "f-min") { F.min = +e.target.value; if (F.min > F.max) F.max = F.min; $("#f-out").textContent = money(F.min) + " – " + money(F.max); F.pag = 1; pintar(); }
       if (e.target.id === "f-max") { F.max = +e.target.value; if (F.max < F.min) F.min = F.max; $("#f-out").textContent = money(F.min) + " – " + money(F.max); F.pag = 1; pintar(); }
-    });
-    if (aside) aside.addEventListener("click", function (e) {
-        var b = e.target.closest("button"); if (!b) return;
-        var v;
-        /* --- Categorías y subcategorías --- */
-        if (b.hasAttribute("data-cat")) {
-          var cc = b.getAttribute("data-cat");
-          F.cats = (F.cats.length === 1 && F.cats[0] === cc) ? [] : [cc];
-          F.sub = [];
-          F.pag = 1; pintaFiltros(); pintaPills(); pintar(); return;
-        }
-        if (b.hasAttribute("data-sub")) {
-          var ss = b.getAttribute("data-sub"), padre = b.getAttribute("data-padre");
-          if (!ss) F.sub = [];
-          else { F.cats = [padre]; alt(F.sub, ss); }
-          F.pag = 1; pintaFiltros(); pintaPills(); pintar(); return;
-        }
-        if (b.hasAttribute("data-color")) { v = b.getAttribute("data-color"); alt(F.col, v); }
-        else if (b.hasAttribute("data-talla")) { v = b.getAttribute("data-talla"); alt(F.t, v); }
-        else if (b.hasAttribute("data-est")) { F.est = F.est === +b.getAttribute("data-est") ? 0 : +b.getAttribute("data-est"); }
-        else if (b.hasAttribute("data-disp")) { F.disp = !F.disp; }
-        else if (b.hasAttribute("data-favf")) { F.fav = !F.fav; }
-        else if (b.hasAttribute("data-badge")) { v = b.getAttribute("data-badge"); F.badge = F.badge === v ? "" : v; }
-        else if (b.hasAttribute("data-rango")) { v = b.getAttribute("data-rango").split(","); F.min = +v[0]; F.max = +v[1]; }
+    }
+    function onFiltrosClick(e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var v;
+      /* --- Categorías y subcategorías --- */
+      if (b.hasAttribute("data-cat")) {
+        var cc = b.getAttribute("data-cat");
+        F.cats = (F.cats.length === 1 && F.cats[0] === cc) ? [] : [cc];
+        F.sub = [];
+        F.pag = 1; pintaFiltros(); pintaPills(); pintar(); return;
+      }
+      if (b.hasAttribute("data-sub")) {
+        var ss = b.getAttribute("data-sub"), padre = b.getAttribute("data-padre");
+        if (!ss) F.sub = [];
+        else { F.cats = [padre]; alt(F.sub, ss); }
+        F.pag = 1; pintaFiltros(); pintaPills(); pintar(); return;
+      }
+      if (b.hasAttribute("data-color")) { v = b.getAttribute("data-color"); alt(F.col, v); }
+      else if (b.hasAttribute("data-talla")) { v = b.getAttribute("data-talla"); alt(F.t, v); }
+      else if (b.hasAttribute("data-est")) { F.est = F.est === +b.getAttribute("data-est") ? 0 : +b.getAttribute("data-est"); }
+      else if (b.hasAttribute("data-disp")) { F.disp = !F.disp; }
+      else if (b.hasAttribute("data-favf")) { F.fav = !F.fav; }
+      else if (b.hasAttribute("data-badge")) { v = b.getAttribute("data-badge"); F.badge = F.badge === v ? "" : v; }
+      else if (b.hasAttribute("data-rango")) { v = b.getAttribute("data-rango").split(","); F.min = +v[0]; F.max = +v[1]; }
       F.pag = 1; pintaFiltros(); pintar();
-    });
+    }
+    if (aside) { aside.addEventListener("input", onFiltrosInput); aside.addEventListener("click", onFiltrosClick); }
+    var topFil = $("#ek-filtros-top");
+    if (topFil) topFil.addEventListener("click", onFiltrosClick);
     function alt(arr, v) { var i = arr.indexOf(v); if (i > -1) arr.splice(i, 1); else arr.push(v); }
 
     function filtrar() {
