@@ -45,8 +45,7 @@
   function modo() { return C.modoImagenes || "auto"; }
   function extImg() { return L.ext || C.extImagenes || "webp"; }
   function hotProd(p, i, size) {
-    var kw = (p.kw || C.hotlink.kwDefault).replace(/\s+/g, "");
-    return C.hotlink.base + "/" + size + "/" + size + "/" + encodeURIComponent(kw) + "?lock=" + ((hash(p.s) + i * 977) % 99999);
+    return C.hotlink.respaldo + "/" + size + "x" + size + "/" + C.hotlink.respaldoColor + "?text=" + encodeURIComponent(String(p.n || C.marca || "Producto").slice(0, 20));
   }
   function localProd(p, i) { return "img/productos/" + p.s + "-" + (i + 1) + "." + extImg(); }
   function imgURL(p, i, size) {
@@ -62,7 +61,7 @@
   /* Banner: usa tu archivo local si ya lo subiste, con respaldo externo */
   function imgBanner(b, i, size) {
     if (b.img) return { src: b.img, hot: b.img };
-    var hot = C.hotlink.base + "/" + size + "/" + size + "/" + encodeURIComponent(b.kw) + "?lock=" + (1000 + i * 37);
+    var hot = C.hotlink.respaldo + "/" + size + "x" + size + "/" + C.hotlink.respaldoColor + "?text=" + encodeURIComponent(String(b.n || C.marca || "Banner").slice(0, 20));
     var local = "img/banner/banner-" + String(i + 1).padStart(2, "0") + "." + extImg();
     var tengo = (L.banner || []).indexOf(i + 1) > -1;
     return { src: modo() === "hotlink" ? hot : (tengo || modo() === "local") ? local : hot, hot: hot };
@@ -87,7 +86,7 @@
       'width="' + size + '" height="' + size + '" class="' + (cls || "") + '" onerror="EK_imgSwap(this)">';
   }
   function hotCat(c, size) {
-    return C.hotlink.base + "/" + size + "/" + size + "/" + encodeURIComponent(c.kw) + "?lock=" + (hash(c.s) % 9999);
+    return C.hotlink.respaldo + "/" + size + "x" + size + "/" + C.hotlink.respaldoColor + "?text=" + encodeURIComponent(String(c.n || C.marca || "Categoría").slice(0, 20));
   }
   function mediaCat(c, size) {
     var hot = hotCat(c, size), local = "img/categorias/" + c.s + "." + extImg();
