@@ -902,6 +902,9 @@
   // Secciones fijas de la portada: mostrar/ocultar y editar textos.
   function aplicarHomeSecciones() {
     var secc = C.homeSecciones || {};
+    // "Ideas de temporada" es un contenedor generado dinámicamente (carruseles por categoría).
+    var ideas = $("#ek-ideas");
+    if (ideas) ideas.classList.toggle("ek-hide", !!(secc.ideas && secc.ideas.visible === false));
     $$("[data-sec]").forEach(function (sec) {
       var key = sec.getAttribute("data-sec");
       var cfg = secc[key];

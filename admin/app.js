@@ -2866,6 +2866,7 @@
     { k: "blog", l: "Blog", kicker: "Ideas y guías", titulo: "Del blog del taller 📝", subtitulo: "Ideas para decorar, ideas para regalar y todo sobre DTF UV y MDF explicado fácil." },
     { k: "faq", l: "Preguntas frecuentes", kicker: "Antes de comprar", titulo: "Preguntas frecuentes", subtitulo: "" },
     { k: "contacto", l: "Contacto rápido", kicker: "Atención personalizada", titulo: "¿Traes una idea? La hacemos realidad", subtitulo: "" },
+    { k: "ideas", l: "Ideas de temporada", kicker: "", titulo: "", subtitulo: "" },
   ];
 
   function initEditorHomeSecciones(mapa) {
