@@ -34,8 +34,7 @@
     box.innerHTML = '<div class="modal__hd"><h2>' + esc(titulo) + '</h2><button class="close" data-cerrar>&times;</button></div>' + body;
     box.classList.toggle("modal--wide", !!ancha);
     $("#modal").classList.add("is-on");
-    var c = $("[data-cerrar]", box);
-    if (c) c.onclick = cerrarModal;
+    $$("[data-cerrar]", box).forEach(function (b) { b.onclick = cerrarModal; });
   }
   function cerrarModal() { $("#modal").classList.remove("is-on"); }
   // El modal NO se cierra al hacer clic fuera (para no perder los cambios del formulario).
@@ -1386,6 +1385,7 @@
         fld("Etiqueta de descuento <span class=hint>(esquina superior · vacío = automático, ej. Hasta -18%)</span>", input("off", b ? (b.off || "") : "")) +
         check("offMostrar", b ? b.offMostrar !== false : true, "Mostrar etiqueta de descuento") +
       "</div>" +
+      check("trustMostrar", b ? b.trustMostrar !== false : true, "Mostrar confianza del banner") +
       fld("Confianza del banner (máx. 3) <span class=hint>(textos bajo el botón · vacío = por defecto)</span>", '<div id="banner-trust"></div>') +
       '<div class="row">' +
         '<div class="field"><label>Tema</label>' + select("tema", [{ v: "rojo", l: "Rojo" }, { v: "azul", l: "Azul" }], b ? b.tema : "rojo") + "</div>" +
@@ -1438,6 +1438,7 @@
         chip: f.get("chip") || null, chipMostrar: !!f.get("chipMostrar"),
         off: f.get("off") || null, offMostrar: !!f.get("offMostrar"),
         trust: editorTrust ? editorTrust.getValor() : [],
+        trustMostrar: !!f.get("trustMostrar"),
       };
       if (!datos.titulo) { toast("El título es obligatorio", false); return; }
       try {

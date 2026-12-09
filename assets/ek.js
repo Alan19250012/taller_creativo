@@ -808,7 +808,7 @@
             : "<small style='color:var(--wa-osc);font-weight:700'>🎉 ¡Tienes envío gratis!</small>")
         : "") +
       '<div class="ek-cdtot"><span>Total</span><b>' + money(t.total) + "</b></div>" +
-      '<a class="ek-btn ek-btn--wa ek-btn--block" id="ek-cd-wa" target="_blank" rel="noopener" href="' + waLink(mensajePedido(t)) + '"><i class="bi bi-whatsapp"></i> Cotizar por WhatsApp</a>' +
+      '<a class="ek-btn ek-btn--wa ek-btn--block" id="ek-cd-wa" target="_blank" rel="noopener" href="' + waLink(mensajePedido(t)) + '"><i class="bi bi-whatsapp"></i> ' + (C.suspension === true || C.loginDeshabilitado === true ? "Cotizar por WhatsApp" : "Pedir por WhatsApp") + "</a>" +
       '<div class="ek-cdpay">' +
         '<a class="ek-btn ek-btn--ghost ek-btn--sm" href="carrito.html"><i class="bi bi-bag-check"></i> Ver carrito</a>' +
         (C.suspension ? "" : '<a class="ek-btn ek-btn--azul ek-btn--sm" href="carrito.html"><i class="bi bi-credit-card"></i> Pagar</a>') +
@@ -874,7 +874,8 @@
   }
 
   // Píldoras de confianza del banner (hasta 3, configurables).
-  function trustPills(trust) {
+  function trustPills(trust, mostrar) {
+    if (mostrar === false) return "";
     var items = (trust && trust.length)
       ? trust
       : [
@@ -952,7 +953,7 @@
               '<a class="ek-btn ek-btn--rojo ek-btn--lg" href="' + b.link + '">' + esc(b.cta) + ' <i class="bi bi-arrow-right"></i></a>' +
               '<a class="ek-btn ek-btn--blanco ek-btn--lg" href="' + waLink("Hola, quiero cotizar: " + b.n) + '" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Cotizar</a>' +
             "</div>" +
-            trustPills(b.trust) +
+            trustPills(b.trust, b.trustMostrar) +
           "</div>" +
           '<div class="ek-hero__media">' +
             '<img src="' + im.src + '" data-hotlink="' + im.hot + '" alt="' + esc(b.n) + '" ' +
@@ -1493,7 +1494,7 @@
       '<div class="ek-buy__cta">' +
       '<button class="ek-btn ek-btn--rojo ek-btn--lg" id="ek-add"><i class="bi bi-bag-plus"></i> Agregar al carrito</button>' +
       '<a class="ek-btn ek-btn--ghost ek-btn--lg" href="carrito.html"><i class="bi bi-cart3"></i> Ver carrito</a>' +
-      '<a class="ek-btn ek-btn--wa ek-btn--lg" id="ek-wa" target="_blank" rel="noopener" href="' + waLink("Hola, quiero: " + p.n + " (" + money(p.p) + ")") + '"><i class="bi bi-whatsapp"></i> Cotizar por WhatsApp</a>' +
+      '<a class="ek-btn ek-btn--wa ek-btn--lg" id="ek-wa" target="_blank" rel="noopener" href="' + waLink("Hola, quiero: " + p.n + " (" + money(p.p) + ")") + '"><i class="bi bi-whatsapp"></i> ' + (C.suspension === true || C.loginDeshabilitado === true ? "Cotizar por WhatsApp" : "Comprar por WhatsApp") + "</a>" +
       "</div>" +
       '<div class="ek-trust">' + (C.envioGratisActivo !== false ? '<div><i class="bi bi-truck"></i>Envío gratis<br>desde ' + money(C.envioGratisDesde) + "</div>" : "") +
       '<div><i class="bi bi-palette"></i>Personalizado<br>a tu gusto</div>' +
@@ -1717,7 +1718,7 @@
           : "") +
         '<div class="ek-coupon"><input id="ek-cupon" placeholder="Código de descuento" value="' + esc(t.cuponTxt) + '"><button class="ek-btn ek-btn--ghost ek-btn--sm" id="ek-aplica">Aplicar</button></div>' +
         '<div class="ek-summary__tot"><span>Total</span><span class="ek-price">' + money(t.total) + "</span></div>" +
-        '<a class="ek-btn ek-btn--wa ek-btn--block ek-btn--lg ek-mt" id="ek-checkout" target="_blank" rel="noopener" href="' + waLink(mensajePedido(t)) + '"><i class="bi bi-whatsapp"></i> Cotizar por WhatsApp</a>' +
+        '<a class="ek-btn ek-btn--wa ek-btn--block ek-btn--lg ek-mt" id="ek-checkout" target="_blank" rel="noopener" href="' + waLink(mensajePedido(t)) + '"><i class="bi bi-whatsapp"></i> ' + (C.suspension === true || C.loginDeshabilitado === true ? "Cotizar por WhatsApp" : "Enviar pedido por WhatsApp") + "</a>" +
         (C.suspension
           ? '<div class="ek-suspension"><i class="bi bi-pause-circle-fill"></i><span><b>Estamos en modo catálogo.</b> Por ahora los pagos en línea están pausados: tu pedido se concreta por WhatsApp.</span></div>'
           : '<button class="ek-btn ek-btn--rojo ek-btn--block ek-mt" id="ek-stripe" type="button"><i class="bi bi-credit-card-2-front"></i> Pagar con tarjeta y recibir factura por correo</button>' +

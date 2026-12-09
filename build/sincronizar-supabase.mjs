@@ -173,7 +173,7 @@ async function main() {
     kw: b.keywords || "", et: b.etiqueta || "", tema: b.tema || "rojo", img: b.imagen || null,
     chip: b.chip || null, chipMostrar: b.chipMostrar !== false,
     off: b.off || null, offMostrar: b.offMostrar !== false,
-    trust: b.trust || [],
+    trust: b.trust || [], trustMostrar: b.trustMostrar !== false,
   }));
 
   // Variantes por producto: slug → [{talla,color,stock}]

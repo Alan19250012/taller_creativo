@@ -243,6 +243,7 @@ CREATE TABLE "Banner" (
   "off" TEXT,
   "offMostrar" BOOLEAN NOT NULL DEFAULT true,
   "trust" JSONB,
+  "trustMostrar" BOOLEAN NOT NULL DEFAULT true,
   "tema" TEXT NOT NULL DEFAULT 'rojo',
   "orden" INTEGER NOT NULL DEFAULT 0,
   "activo" BOOLEAN NOT NULL DEFAULT true,
