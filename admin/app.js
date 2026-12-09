@@ -843,7 +843,7 @@
       "</div>" +
       '<div class="row">' +
         fld("Vendidos", input("vendidos", p ? p.vendidos : 0, "number")) +
-        fld("Calificación (0-5)", input("calificacion", p ? p.calificacion : 0, "number")) +
+        fld("Calificación (0-5) <span class=hint>(deja en blanco para mostrar las calificaciones reales de clientes)</span>", input("calificacion", p ? (p.calificacion || "") : "", "number")) +
       "</div>" +
       fld("Características <span class=hint>(una por línea)</span>", area("caracteristicas", p ? (p.caracteristicas || []).join("\n") : "", 4)) +
       fld("Stock y precio por variante <span class=hint>(opcional: una fila por talla/color. Precio cliente + precio distribuidor + stock + foto de esa variante)</span>", '<div id="variantes"></div>') +

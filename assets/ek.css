@@ -485,7 +485,7 @@ ul{margin:0;padding:0;list-style:none}
 .ek-gallery__main img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
 .ek-gallery:hover .ek-gallery__main img{transform:scale(1.06)}
 .ek-gallery__badges{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:7px;z-index:2}
-.ek-gallery__thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ek-gallery__thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .ek-thumb{position:relative;aspect-ratio:1/1;border-radius:var(--radio-sm);overflow:hidden;background:#fff;
   border:2px solid var(--linea);transition:all var(--t)}
 .ek-thumb img{width:100%;height:100%;object-fit:cover}
@@ -493,6 +493,10 @@ ul{margin:0;padding:0;list-style:none}
 .ek-thumb.is-on{border-color:var(--rojo);box-shadow:0 0 0 3px var(--rojo-tinte)}
 .ek-thumb__n{position:absolute;bottom:0;left:0;right:0;background:rgba(16,20,39,.72);color:#fff;
   font-size:.64rem;text-align:center;padding:2px;font-weight:700}
+/* Pie en modo catálogo / sin usuarios: se ocultan políticas, métodos de pago y aviso de precios */
+body.ek-modo-catalogo .ek-footer__bottom > div:not(.ek-pay){display:none}
+body.ek-modo-catalogo .ek-pay{display:none}
+body.ek-modo-catalogo #ek-foot-legal{display:none}
 .ek-buy{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:26px;box-shadow:var(--sombra)}
 .ek-buy__title{font-size:clamp(1.4rem,2.6vw,2rem);margin:8px 0 10px}
 .ek-buy__price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
