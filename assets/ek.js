@@ -29,6 +29,7 @@
   function hash(s) { var h = 0, i; for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function cat(s) { for (var i = 0; i < CATS.length; i++) if (CATS[i].s === s) return CATS[i]; return null; }
   function prod(s) { for (var i = 0; i < P.length; i++) if (P[i].s === s) return P[i]; return null; }
+  function selHome(sec) { var s = C.seleccionHome || {}; return (s[sec] && s[sec].length) ? s[sec] : null; }
   function num(v, d) { v = parseFloat(v); return isNaN(v) ? d : v; }
   function param(k) { return new URLSearchParams(location.search).get(k) || ""; }
   function desc(p) { return p.a > p.p ? Math.round((1 - p.p / p.a) * 100) : 0; }
@@ -1052,19 +1053,22 @@
     /* ---- Artículos en tendencia ---- */
     var tend = $("#ek-tendencia");
     if (tend) {
-      var lista = P.slice().sort(function (a, b) { return (b.v * b.r) - (a.v * a.r); }).slice(0, 12);
+      var selT = selHome("tendencia");
+      var lista = selT ? selT.map(prod).filter(Boolean) : P.slice().sort(function (a, b) { return (b.v * b.r) - (a.v * a.r); }).slice(0, 12);
       tend.innerHTML = lista.map(tarjeta).join("");
     }
     /* ---- Novedades (ofertas) ---- */
     var ofer = $("#ek-ofertas");
     if (ofer) {
-      var ol = P.filter(function (p) { return p.a > p.p; }).sort(function (a, b) { return desc(b) - desc(a); }).slice(0, 8);
+      var selO = selHome("ofertas");
+      var ol = selO ? selO.map(prod).filter(Boolean) : P.filter(function (p) { return p.a > p.p; }).sort(function (a, b) { return desc(b) - desc(a); }).slice(0, 8);
       ofer.innerHTML = ol.map(tarjeta).join("");
     }
     /* ---- Oferta del día (el bloque estrella de la referencia) ---- */
     var dotd = $("#ek-dotd");
     if (dotd) {
-      var mejor = P.filter(function (p) { return p.a > p.p && p.st > 0; })
+      var selD = selHome("dotd");
+      var mejor = (selD && selD[0] ? prod(selD[0]) : null) || P.filter(function (p) { return p.a > p.p && p.st > 0; })
         .sort(function (a, b) { return (desc(b) * b.v) - (desc(a) * a.v); })[0];
       if (mejor) {
         var secD = $("#ek-dotd-sec");
@@ -1121,14 +1125,24 @@
 
     /* ---- Categorías de temporada ---- */
     var temp = $("#ek-temporada");
-    if (temp) temp.innerHTML = CATS.filter(function (c) { return c.g === "temporada"; }).sort(function (a, b) { return a.orden - b.orden; }).map(tarjetaCat).join("");
+    if (temp) {
+      var selTmp = selHome("temporada");
+      var tmpCats = selTmp ? selTmp.map(cat).filter(Boolean) : CATS.filter(function (c) { return c.g === "temporada"; }).sort(function (a, b) { return a.orden - b.orden; });
+      temp.innerHTML = tmpCats.map(tarjetaCat).join("");
+    }
     /* ---- Categorías por producto ---- */
     var cats = $("#ek-categorias");
-    if (cats) cats.innerHTML = CATS.filter(function (c) { return c.g === "producto"; }).sort(function (a, b) { return a.orden - b.orden; }).map(tarjetaCat).join("");
+    if (cats) {
+      var selCs = selHome("categorias");
+      var csList = selCs ? selCs.map(cat).filter(Boolean) : CATS.filter(function (c) { return c.g === "producto"; }).sort(function (a, b) { return a.orden - b.orden; });
+      cats.innerHTML = csList.map(tarjetaCat).join("");
+    }
     /* ---- Reseñas ---- */
     var res = $("#ek-resenas");
     if (res) {
-      res.innerHTML = D.resenas.map(function (r) {
+      var selR = selHome("resenas");
+      var resList = selR ? D.resenas.filter(function (r) { return selR.indexOf(r.n) > -1; }) : D.resenas;
+      res.innerHTML = resList.map(function (r) {
         var p = prod(r.p);
         return '<article class="ek-card ek-reveal" style="box-shadow:var(--sombra)"><div class="ek-card__body">' +
           '<div class="ek-row" style="gap:10px"><span style="width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--degradado-2);color:#fff;font-weight:900">' + esc(r.n.charAt(0)) + "</span>" +
@@ -2056,8 +2070,8 @@
   /* ============ SECCIONES DE IDEAS: PÍLDORAS + CARRUSEL ============ */
   function initIdeas() {
     var cont = $("#ek-ideas"); if (!cont) return;
-    var elegidas = ["navidad", "ano-nuevo", "graduacion", "personalizados", "amor-amistad", "bodas-eventos", "tazas-termos", "lamparas"]
-      .map(cat).filter(Boolean);
+    var selIdeas = selHome("ideas");
+    var elegidas = (selIdeas ? selIdeas.map(cat).filter(Boolean) : ["navidad", "ano-nuevo", "graduacion", "personalizados", "amor-amistad", "bodas-eventos", "tazas-termos", "lamparas"].map(cat).filter(Boolean));
     cont.innerHTML = elegidas.map(function (c, k) {
       var lista = P.filter(function (p) { return p.c.indexOf(c.s) > -1; }).sort(function (a, b) { return b.v - a.v; });
       if (!lista.length) return "";

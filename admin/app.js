@@ -2074,7 +2074,7 @@
       var [rows, cats, prods, subs, relCat, relSub, cfgRows] = await Promise.all([
         supa("GET", "/rest/v1/Pagina?slug=eq.inicio&select=*"),
         supa("GET", "/rest/v1/Categoria?select=id,nombre,slug,imagen,grupo,orden&order=orden.asc").catch(function () { return []; }),
-        supa("GET", "/rest/v1/Producto?select=id,nombre,slug,imagen,imagenes,precioMinorista,vendidos").catch(function () { return []; }),
+        supa("GET", "/rest/v1/Producto?select=id,nombre,slug,imagen,imagenes,precioMinorista,precioAnterior,vendidos").catch(function () { return []; }),
         supa("GET", "/rest/v1/Subcategoria?select=id,slug").catch(function () { return []; }),
         supa("GET", "/rest/v1/_CategoriaToProducto?select=A,B").catch(function () { return []; }),
         supa("GET", "/rest/v1/_ProductoToSubcategoria?select=A,B").catch(function () { return []; }),
@@ -2140,6 +2140,7 @@
       '<label class="check" style="margin-bottom:8px;display:block"><input type="checkbox" id="chk-beneficios-mostrar"' + (constructorCfgMap.beneficiosMostrar !== "false" ? " checked" : "") + '> Mostrar beneficios</label>' +
       '<div id="editor-beneficios"></div>' +
       '<h3 style="margin:12px 0 4px">Secciones de la portada</h3><div id="editor-homeSecciones"></div>' +
+      '<h3 style="margin:12px 0 4px">Contenido de las secciones</h3><div id="editor-seleccion"></div>' +
       '<button class="btn btn--rojo" id="btn-guardar-portada" style="margin-top:12px"><i class="bi bi-check-lg"></i> Guardar controles</button>' +
       "</div>";
   }
@@ -2158,7 +2159,7 @@
         }
         constructorCfgMap[k] = val;
       }
-      var claves = ["cinta", "beneficios", "homeSecciones"];
+      var claves = ["cinta", "beneficios", "homeSecciones", "seleccionHome"];
       for (var i = 0; i < claves.length; i++) {
         var k = claves[i];
         var val = editoresJSON[k] ? editoresJSON[k].getJSON() : "[]";
@@ -2232,6 +2233,7 @@
     initEditorCinta(constructorCfgMap);
     initEditorBeneficios(constructorCfgMap);
     initEditorHomeSecciones(constructorCfgMap);
+    initEditorSeleccion(constructorCfgMap);
     var btnGP = $("#btn-guardar-portada");
     if (btnGP) btnGP.onclick = guardarControlesPortada;
   }
@@ -2923,6 +2925,48 @@
     });
     pintar();
     editoresJSON.homeSecciones = { getJSON: function () { return JSON.stringify(obj); } };
+  }
+
+  // Selección manual del contenido de cada sección de la portada.
+  async function initEditorSeleccion(mapa) {
+    var cont = $("#editor-seleccion");
+    if (!cont) return;
+    var sel = {};
+    try { sel = JSON.parse(mapa.seleccionHome || "{}"); } catch (e) { sel = {}; }
+    var [resenas, posts] = await Promise.all([
+      supa("GET", "/rest/v1/Resena?select=nombre,texto&aprobada=eq.true&order=creadoEn.asc").catch(function () { return []; }),
+      supa("GET", "/rest/v1/Articulo?select=slug,titulo&publicado=eq.true&order=creadoEn.desc").catch(function () { return []; }),
+    ]);
+    var prods = (constructorProds || []).slice().sort(function (a, b) { return (a.nombre || "").localeCompare(b.nombre || ""); });
+    var cats = (constructorCats || []).slice().sort(function (a, b) { return (a.nombre || "").localeCompare(b.nombre || ""); });
+
+    function chk(name, valor, etiqueta) {
+      var arr = sel[name] || [];
+      return '<label class="check" style="display:block;margin:3px 0"><input type="checkbox" data-sel="' + name + '" value="' + esc(valor) + '"' + (arr.indexOf(valor) > -1 ? " checked" : "") + '> ' + etiqueta + "</label>";
+    }
+    function detalle(titulo, html) { return "<details><summary>" + esc(titulo) + "</summary><div class='sel-scroll'>" + html + "</div></details>"; }
+
+    cont.innerHTML =
+      '<p class="muted" style="margin:0 0 8px">Marca los artículos/categorías/reseñas/entradas que quieres. Una sección vacía usa la selección automática. Los cambios se ven al publicar.</p>' +
+      detalle("Artículos en tendencia (productos)", prods.map(function (p) { return chk("tendencia", p.slug, esc(p.nombre)); }).join("")) +
+      detalle("Oferta del día (se usa el primero marcado)", prods.filter(function (p) { return p.precioAnterior && p.precioAnterior > p.precioMinorista; }).map(function (p) { return chk("dotd", p.slug, esc(p.nombre)); }).join("")) +
+      detalle("Ofertas de la semana (productos)", prods.filter(function (p) { return p.precioAnterior && p.precioAnterior > p.precioMinorista; }).map(function (p) { return chk("ofertas", p.slug, esc(p.nombre)); }).join("")) +
+      detalle("Categorías de temporada", cats.filter(function (c) { return c.grupo === "temporada"; }).map(function (c) { return chk("temporada", c.slug, esc(c.nombre)); }).join("")) +
+      detalle("Más categorías del catálogo", cats.filter(function (c) { return c.grupo === "producto"; }).map(function (c) { return chk("categorias", c.slug, esc(c.nombre)); }).join("")) +
+      detalle("Ideas de temporada (categorías)", cats.map(function (c) { return chk("ideas", c.slug, esc(c.nombre)); }).join("")) +
+      detalle("Reseñas", resenas.map(function (r) { return chk("resenas", r.nombre, esc(r.nombre)); }).join("")) +
+      detalle("Blog", posts.map(function (p) { return chk("blog", p.slug, esc(p.titulo)); }).join(""));
+
+    cont.addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t.hasAttribute("data-sel")) return;
+      var k = t.getAttribute("data-sel"), v = t.value;
+      if (!sel[k]) sel[k] = [];
+      var i = sel[k].indexOf(v);
+      if (t.checked && i < 0) sel[k].push(v);
+      else if (!t.checked && i > -1) sel[k].splice(i, 1);
+    });
+    editoresJSON.seleccionHome = { getJSON: function () { return JSON.stringify(sel); } };
   }
 
   async function renderConfiguracion() {

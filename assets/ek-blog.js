@@ -660,7 +660,9 @@
   /* ======================= SALIDA 3 · PORTADA (index.html) ======================= */
   function initHome(cont, posts) {
     /* El arreglo está ordenado del más reciente al más antiguo */
-    var recientes = posts.slice(0, 3);
+    var cfg = window.EK_CONFIG || {};
+    var selBlog = (cfg.seleccionHome && cfg.seleccionHome.blog && cfg.seleccionHome.blog.length) ? cfg.seleccionHome.blog : null;
+    var recientes = selBlog ? selBlog.map(function (s) { for (var i = 0; i < posts.length; i++) if (posts[i].s === s) return posts[i]; return null; }).filter(Boolean) : posts.slice(0, 3);
     cont.innerHTML = recientes.map(tarjeta).join("");
   }
 
