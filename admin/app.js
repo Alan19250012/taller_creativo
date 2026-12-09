@@ -2136,20 +2136,28 @@
 
   async function guardarControlesPortada() {
     try {
+      async function guardarClave(k, val) {
+        var existe = constructorCfgRows.find(function (c) { return c.clave === k; });
+        if (existe) {
+          await supa("PATCH", "/rest/v1/Configuracion?id=eq." + existe.id, { valor: val });
+          existe.valor = val;
+        } else {
+          var creado = await supa("POST", "/rest/v1/Configuracion", { clave: k, valor: val });
+          var fila = (Array.isArray(creado) ? creado[0] : creado) || {};
+          if (fila.id) constructorCfgRows.push({ id: fila.id, clave: k, valor: val });
+        }
+        constructorCfgMap[k] = val;
+      }
       var claves = ["cinta", "beneficios", "homeSecciones"];
       for (var i = 0; i < claves.length; i++) {
         var k = claves[i];
         var val = editoresJSON[k] ? editoresJSON[k].getJSON() : "[]";
-        var existe = constructorCfgRows.find(function (c) { return c.clave === k; });
-        if (existe) await supa("PATCH", "/rest/v1/Configuracion?id=eq." + existe.id, { valor: val });
-        else await supa("POST", "/rest/v1/Configuracion", { clave: k, valor: val });
+        await guardarClave(k, val);
       }
       // Mostrar/ocultar la franja de beneficios
       var chkBen = $("#chk-beneficios-mostrar");
       var mostrarBen = chkBen && chkBen.checked ? "true" : "false";
-      var existeBen = constructorCfgRows.find(function (c) { return c.clave === "beneficiosMostrar"; });
-      if (existeBen) await supa("PATCH", "/rest/v1/Configuracion?id=eq." + existeBen.id, { valor: mostrarBen });
-      else await supa("POST", "/rest/v1/Configuracion", { clave: "beneficiosMostrar", valor: mostrarBen });
+      await guardarClave("beneficiosMostrar", mostrarBen);
       toast("Controles guardados. Pulsa 'Publicar cambios' para verlos en la tienda.");
     } catch (err) { toast(err.message, false); }
   }
@@ -2162,6 +2170,7 @@
       '<div class="card"><div class="toolbar">' +
         '<button class="btn btn--ghost" id="btn-toggle-preview"><i class="bi bi-eye"></i> Vista previa</button>' +
         '<button class="btn" id="btn-add-bloque"><i class="bi bi-plus-lg"></i> Añadir bloque</button>' +
+        '<button class="btn btn--rojo" id="btn-guardar-bloques"><i class="bi bi-check-lg"></i> Guardar bloques</button>' +
         '<a class="btn btn--ghost" href="../index.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Ver tienda</a>' +
         '<span class="muted" style="margin-left:auto">Los cambios se ven en la tienda en tiempo real (sin publicar).</span>' +
       "</div></div>" +
@@ -2196,6 +2205,7 @@
       if (pc) pc.hidden = !constructorVerPreview;
     };
     $("#btn-add-bloque").onclick = function () { elegirTipoBloque(); };
+    var btnGB = $("#btn-guardar-bloques"); if (btnGB) btnGB.onclick = function () { guardarPagina(); };
     var btnAdd2 = $("#btn-add-bloque2"); if (btnAdd2) btnAdd2.onclick = function () { elegirTipoBloque(); };
     $$("[data-subir]", cont).forEach(function (b) { b.onclick = function () { moverBloque(+b.getAttribute("data-subir"), -1); }; });
     $$("[data-bajar]", cont).forEach(function (b) { b.onclick = function () { moverBloque(+b.getAttribute("data-bajar"), 1); }; });
