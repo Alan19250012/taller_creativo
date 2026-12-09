@@ -932,6 +932,11 @@
     initCinta();
   };
 
+  // Fuente CSS para textos del banner/bloques.
+  function fuenteCSS(f) {
+    return ({ fraunces: '"Fraunces",serif', outfit: '"Outfit",sans-serif', serif: 'Georgia,"Times New Roman",serif', sans: 'Arial,Helvetica,sans-serif', script: '"Brush Script MT","Segoe Script",cursive', mono: '"Courier New",monospace' })[f] || "";
+  }
+
   // Sello inferior del banner: "Desde $X" automático o texto personalizado.
   function chipBanner(b, d) {
     if (b.chipMostrar === false) return "";
@@ -954,15 +959,15 @@
     var B = D.banners.slice(0, 10), cont = $("#ek-hero-slides");
     if (cont && B.length) {
       cont.innerHTML = B.map(function (b, i) {
-        var im = imgBanner(b, i, 1200), d = datosBanner(b);
+        var im = imgBanner(b, i, 1200), d = datosBanner(b), fuente = fuenteCSS(b.fuente);
         /* Solo el primer banner lleva <h1>: tener 10 encabezados de nivel 1
            (9 de ellos ocultos) perjudica el SEO. El resto van como <p>. */
         var tag = i === 0 ? "h1" : "p";
         return '<article class="ek-hero__slide' + (i === 0 ? " is-on" : "") + '" data-i="' + i + '">' +
           '<div class="ek-hero__body">' +
             '<span class="ek-hero__et">' + esc(b.et) + "</span>" +
-            "<" + tag + ' class="ek-hero__t">' + tituloHero(b.n) + "</" + tag + ">" +
-            '<p class="ek-hero__p">' + esc(b.sub) + "</p>" +
+            "<" + tag + ' class="ek-hero__t"' + (fuente ? ' style="font-family:' + fuente + '"' : "") + '>' + tituloHero(b.n) + "</" + tag + ">" +
+            '<p class="ek-hero__p"' + (fuente ? ' style="font-family:' + fuente + '"' : "") + '>' + esc(b.sub) + "</p>" +
             '<div class="ek-hero__cta">' +
               '<a class="ek-btn ek-btn--rojo ek-btn--lg" href="' + b.link + '">' + esc(b.cta) + ' <i class="bi bi-arrow-right"></i></a>' +
               '<a class="ek-btn ek-btn--blanco ek-btn--lg" href="' + waLink("Hola, quiero cotizar: " + b.n) + '" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Cotizar</a>' +

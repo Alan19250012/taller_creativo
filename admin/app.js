@@ -1410,6 +1410,15 @@
         '<div class="field"><label>Tema</label>' + select("tema", [{ v: "rojo", l: "Rojo" }, { v: "azul", l: "Azul" }], b ? b.tema : "rojo") + "</div>" +
         fld("Orden", input("orden", b ? b.orden : 0, "number")) +
       "</div>" +
+      fld("Tipografía <span class=hint>(fuente de los textos del banner)</span>", select("fuente", [
+        { v: "", l: "Predeterminada (Fraunces)" },
+        { v: "fraunces", l: "Fraunces · serif elegante" },
+        { v: "outfit", l: "Outfit · moderna" },
+        { v: "serif", l: "Serif clásica (Georgia)" },
+        { v: "sans", l: "Sans simple (Arial)" },
+        { v: "script", l: "Script · manuscrita" },
+        { v: "mono", l: "Monoespaciada" },
+      ], b ? (b.fuente || "") : "")) +
       check("activo", b ? b.activo !== false : true, "Activo") +
       '<div class="modal__ft"><button type="button" class="btn btn--ghost" data-cerrar>Cancelar</button><button class="btn btn--rojo" type="submit">Guardar</button></div>' +
       "</form>";
@@ -1458,6 +1467,7 @@
         off: f.get("off") || null, offMostrar: !!f.get("offMostrar"),
         trust: editorTrust ? editorTrust.getValor() : [],
         trustMostrar: !!f.get("trustMostrar"),
+        fuente: f.get("fuente") || null,
       };
       if (!datos.titulo) { toast("El título es obligatorio", false); return; }
       try {
@@ -2867,6 +2877,7 @@
     { k: "faq", l: "Preguntas frecuentes", kicker: "Antes de comprar", titulo: "Preguntas frecuentes", subtitulo: "" },
     { k: "contacto", l: "Contacto rápido", kicker: "Atención personalizada", titulo: "¿Traes una idea? La hacemos realidad", subtitulo: "" },
     { k: "ideas", l: "Ideas de temporada", kicker: "", titulo: "", subtitulo: "" },
+    { k: "stats", l: "Números del taller", kicker: "Taller Creativo EK en números", titulo: "Un taller pequeño con clientes muy felices", subtitulo: "" },
   ];
 
   function initEditorHomeSecciones(mapa) {

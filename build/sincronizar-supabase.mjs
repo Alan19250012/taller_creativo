@@ -174,6 +174,7 @@ async function main() {
     chip: b.chip || null, chipMostrar: b.chipMostrar !== false,
     off: b.off || null, offMostrar: b.offMostrar !== false,
     trust: b.trust || [], trustMostrar: b.trustMostrar !== false,
+    fuente: b.fuente || null,
   }));
 
   // Variantes por producto: slug → [{talla,color,stock}]
