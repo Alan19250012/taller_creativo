@@ -121,4 +121,16 @@
       if (bloques && bloques.length) render(bloques);
     })
     .catch(function () { /* sin conexión: la home queda igual */ });
+
+  // Aplica en tiempo real los controles de la portada (cinta, beneficios, secciones).
+  fetch(S.url + "/rest/v1/Configuracion?clave=in.(cinta,beneficios,homeSecciones,beneficiosMostrar)&select=clave,valor", {
+    headers: { apikey: S.anonKey, Authorization: "Bearer " + S.anonKey },
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (rows) {
+      var map = {};
+      (rows || []).forEach(function (c) { map[c.clave] = c.valor; });
+      if (window.EK_applyPortada) window.EK_applyPortada(map);
+    })
+    .catch(function () {});
 })();

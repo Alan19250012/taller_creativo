@@ -917,6 +917,18 @@
     });
   }
 
+  // Aplica en tiempo real los controles de la portada (cinta, beneficios, secciones).
+  window.EK_applyPortada = function (map) {
+    if (!map) return;
+    if (map.beneficios !== undefined) { try { C.beneficios = JSON.parse(map.beneficios); } catch (e) { C.beneficios = []; } }
+    if (map.homeSecciones !== undefined) { try { C.homeSecciones = JSON.parse(map.homeSecciones); } catch (e) { C.homeSecciones = {}; } }
+    if (map.cinta !== undefined) { try { C.cinta = JSON.parse(map.cinta); } catch (e) { C.cinta = []; } }
+    if (map.beneficiosMostrar !== undefined) C.beneficiosMostrar = map.beneficiosMostrar === "true";
+    aplicarBeneficios();
+    aplicarHomeSecciones();
+    initCinta();
+  };
+
   // Sello inferior del banner: "Desde $X" automático o texto personalizado.
   function chipBanner(b, d) {
     if (b.chipMostrar === false) return "";
