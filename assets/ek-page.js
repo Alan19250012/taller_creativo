@@ -20,6 +20,7 @@
 
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
   function catPorSlug(s) { for (var i = 0; i < D.categorias.length; i++) if (D.categorias[i].s === s) return D.categorias[i]; return null; }
+  function fuenteCSS(f) { return ({ fraunces: '"Fraunces",serif', outfit: '"Outfit",sans-serif', serif: 'Georgia,"Times New Roman",serif', sans: 'Arial,Helvetica,sans-serif', script: '"Brush Script MT","Segoe Script",cursive', mono: '"Courier New",monospace' })[f] || ""; }
 
   function inyectarEstilos() {
     if (document.getElementById("ek-page-css")) return;
@@ -40,6 +41,7 @@
       ".ekp-texto{max-width:860px;margin-bottom:26px}" +
       ".ekp-texto h2{margin:0 0 10px}" +
       ".ekp-texto .ekp-body{color:#374151;line-height:1.75}" +
+      ".ekp-sub{color:#6b7280;margin:4px 0 0;font-size:.98rem}" +
       ".ekp-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1c2333;padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none;font-size:.95rem}" +
       ".ekp-btn:hover{opacity:.94}" +
       ".ekp-tema-rojo{background:linear-gradient(120deg,#DA1D2A,#a31420)}" +
@@ -55,7 +57,7 @@
     return '<section class="ekp-hero ekp-tema-' + esc(c.tema || "oscuro") + '" style="' + bg + '">' +
       '<div class="ekp-hero__in">' +
       (c.etiqueta ? '<span class="ek-hero__et">' + esc(c.etiqueta) + "</span>" : "") +
-      "<h2>" + esc(c.titulo || "Título") + "</h2>" +
+      "<h2" + (fuenteCSS(c.fuente) ? ' style="font-family:' + fuenteCSS(c.fuente) + '"' : "") + ">" + esc(c.titulo || "Título") + "</h2>" +
       (c.subtitulo ? "<p>" + esc(c.subtitulo) + "</p>" : "") +
       (c.boton && c.enlace ? '<a class="ekp-btn" href="' + esc(c.enlace) + '">' + esc(c.boton) + ' <i class="bi bi-arrow-right"></i></a>' : "") +
       "</div></section>";
@@ -68,7 +70,8 @@
     lista = lista.sort(function (a, x) { return (x.v * x.r) - (a.v * a.r); }).slice(0, Number(c.limite) || 8);
     if (!lista.length) return "";
     var tarjeta = window.EK_tarjeta || function () { return ""; };
-    return '<section class="ekp-sec ek-container"><div class="ekp-head"><h2>' + esc(c.titulo || "Productos") + "</h2></div>" +
+    var f = fuenteCSS(c.fuente);
+    return '<section class="ekp-sec ek-container"><div class="ekp-head"><div><h2' + (f ? ' style="font-family:' + f + '"' : "") + '>' + esc(c.titulo || "Productos") + "</h2>" + (c.subtitulo ? '<p class="ekp-sub">' + esc(c.subtitulo) + "</p>" : "") + "</div></div>" +
       '<div class="ek-grid ek-grid--4">' + lista.map(tarjeta).join("") + "</div></section>";
   }
   function bCategorias(b) {
@@ -78,18 +81,19 @@
     lista = lista.sort(function (a, x) { return a.orden - x.orden; }).slice(0, Number(c.limite) || 10);
     if (!lista.length) return "";
     var tarjetaCat = window.EK_tarjetaCat || function () { return ""; };
-    return '<section class="ekp-sec ek-container"><div class="ekp-head"><h2>' + esc(c.titulo || "Categorías") + "</h2></div>" +
+    var f = fuenteCSS(c.fuente);
+    return '<section class="ekp-sec ek-container"><div class="ekp-head"><div><h2' + (f ? ' style="font-family:' + f + '"' : "") + '>' + esc(c.titulo || "Categorías") + "</h2>" + (c.subtitulo ? '<p class="ekp-sub">' + esc(c.subtitulo) + "</p>" : "") + "</div></div>" +
       '<div class="ek-catgrid">' + lista.map(tarjetaCat).join("") + "</div></section>";
   }
   function bTexto(b) {
     var c = b.config || {};
-    return '<section class="ekp-texto ek-container"><h2>' + esc(c.titulo || "") + "</h2>" +
+    return '<section class="ekp-texto ek-container"><h2' + (fuenteCSS(c.fuente) ? ' style="font-family:' + fuenteCSS(c.fuente) + '"' : "") + '>' + esc(c.titulo || "") + "</h2>" +
       '<div class="ekp-body">' + (c.contenido || "") + "</div></section>";
   }
   function bPromo(b) {
     var c = b.config || {};
     return '<section class="ekp-promo ekp-tema-' + esc(c.tema || "rojo") + '">' +
-      '<div><h2>' + esc(c.titulo || "Promoción") + "</h2>" +
+      '<div><h2' + (fuenteCSS(c.fuente) ? ' style="font-family:' + fuenteCSS(c.fuente) + '"' : "") + '>' + esc(c.titulo || "Promoción") + "</h2>" +
       (c.subtitulo ? "<p>" + esc(c.subtitulo) + "</p>" : "") + "</div>" +
       (c.boton && c.enlace ? '<a class="ekp-btn" href="' + esc(c.enlace) + '">' + esc(c.boton) + ' <i class="bi bi-arrow-right"></i></a>' : "") +
       "</section>";

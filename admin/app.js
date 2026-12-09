@@ -2276,12 +2276,14 @@
         fld("Imagen de fondo (URL)", input("imagen", c.imagen || "")) + "</div>";
     } else if (b.tipo === "productos") {
       cuerpo = fld("Título", input("titulo", c.titulo || "Destacados")) +
+        fld("Subtítulo <span class=hint>(texto debajo del título)</span>", input("subtitulo", c.subtitulo || "")) +
         '<div class="row">' +
         '<div class="field"><label>Categoría</label><select name="categoria"><option value="">— Todas —</option>' + cats.map(function (x) { return '<option value="' + esc(x.slug) + '"' + (c.categoria === x.slug ? " selected" : "") + ">" + esc(x.nombre) + "</option>"; }).join("") + "</select></div>" +
         '<div class="field"><label>Subcategoría</label><select name="subcategoria"><option value="">— Ninguna —</option>' + subs.map(function (x) { return '<option value="' + esc(x.slug) + '"' + (c.subcategoria === x.slug ? " selected" : "") + ">" + esc(x.nombre) + "</option>"; }).join("") + "</select></div>" +
         "</div>" + fld("Cantidad de productos", input("limite", c.limite || 8, "number"));
     } else if (b.tipo === "categorias") {
       cuerpo = fld("Título", input("titulo", c.titulo || "Categorías")) +
+        fld("Subtítulo <span class=hint>(texto debajo del título)</span>", input("subtitulo", c.subtitulo || "")) +
         '<div class="row">' +
         '<div class="field"><label>Grupo</label>' + select("grupo", [{ v: "temporada", l: "Temporada" }, { v: "producto", l: "Producto" }, { v: "todas", l: "Todas" }], c.grupo || "todas") + "</div>" +
         fld("Cantidad", input("limite", c.limite || 10, "number")) + "</div>";
@@ -2298,6 +2300,15 @@
       '<div class="field"><label>Ancho del bloque · <b id="bloque-ancho-val">' + (c.ancho || 100) + '%</b></label>' +
       '<input type="range" name="ancho" id="bloque-ancho" min="40" max="100" step="5" value="' + (c.ancho || 100) + '">' +
       '<span class="hint">Mínimo 40% · Máximo 100% (para que no se rompa la página).</span></div>' +
+      fld("Tipografía <span class=hint>(fuente de los textos del bloque)</span>", select("fuente", [
+        { v: "", l: "Predeterminada (Fraunces)" },
+        { v: "fraunces", l: "Fraunces · serif elegante" },
+        { v: "outfit", l: "Outfit · moderna" },
+        { v: "serif", l: "Serif clásica (Georgia)" },
+        { v: "sans", l: "Sans simple (Arial)" },
+        { v: "script", l: "Script · manuscrita" },
+        { v: "mono", l: "Monoespaciada" },
+      ], c.fuente || "")) +
       '<div class="modal__ft"><button type="button" class="btn btn--ghost" data-cerrar>Cancelar</button><button class="btn btn--rojo" type="submit">Guardar bloque</button></div></form>';
     modal((editando ? "Editar bloque · " : "Nuevo bloque · ") + tipoL(b.tipo), body);
     var anchoEl = $("#bloque-ancho");
@@ -2307,11 +2318,12 @@
       var f = new FormData(e.target);
       var conf = {};
       if (b.tipo === "hero") conf = { etiqueta: f.get("etiqueta") || null, titulo: f.get("titulo"), subtitulo: f.get("subtitulo") || null, boton: f.get("boton") || null, enlace: f.get("enlace") || null, tema: f.get("tema"), imagen: f.get("imagen") || null };
-      if (b.tipo === "productos") conf = { titulo: f.get("titulo") || "Destacados", categoria: f.get("categoria") || null, subcategoria: f.get("subcategoria") || null, limite: Number(f.get("limite")) || 8 };
-      if (b.tipo === "categorias") conf = { titulo: f.get("titulo") || "Categorías", grupo: f.get("grupo"), limite: Number(f.get("limite")) || 10 };
+      if (b.tipo === "productos") conf = { titulo: f.get("titulo") || "Destacados", subtitulo: f.get("subtitulo") || null, categoria: f.get("categoria") || null, subcategoria: f.get("subcategoria") || null, limite: Number(f.get("limite")) || 8 };
+      if (b.tipo === "categorias") conf = { titulo: f.get("titulo") || "Categorías", subtitulo: f.get("subtitulo") || null, grupo: f.get("grupo"), limite: Number(f.get("limite")) || 10 };
       if (b.tipo === "texto") conf = { titulo: f.get("titulo") || null, contenido: f.get("contenido") || "" };
       if (b.tipo === "promo") conf = { titulo: f.get("titulo"), subtitulo: f.get("subtitulo") || null, boton: f.get("boton") || null, enlace: f.get("enlace") || null, tema: f.get("tema") };
       conf.ancho = Math.min(100, Math.max(40, Number(f.get("ancho")) || 100));
+      conf.fuente = f.get("fuente") || null;
       if (!conf.titulo && (b.tipo === "hero" || b.tipo === "promo")) { toast("El título es obligatorio", false); return; }
       if (editando) paginaCache.bloques[index] = { tipo: b.tipo, config: conf };
       else paginaCache.bloques.push({ tipo: b.tipo, config: conf });
