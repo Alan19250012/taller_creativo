@@ -1534,7 +1534,7 @@
             '<span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--degradado-2);color:#fff;font-weight:900;flex-shrink:0">' + esc(r.n.charAt(0)) + "</span>" +
             "<div><b>" + esc(r.n) + '</b> <small class="ek-muted">· ' + esc(r.f) + '</small><div style="color:var(--oro)">' + "★".repeat(r.e) + "☆".repeat(5 - r.e) + "</div>" +
             '<p style="margin:6px 0 0;font-size:.93rem">' + esc(r.t) + "</p></div></div>";
-        }).join("") + "</div></div>");
+        }).join("") + "</div></div>"));
 
     if (rel.length) {
       enc.push('<section class="ek-sec"><div class="ek-sec__head"><div class="ek-sec__hd-l"><span class="ek-sec__kicker">También te puede gustar</span><h2 class="ek-sec__title">Artículos relacionados</h2></div>' +
