@@ -900,6 +900,16 @@
     }).join("");
   }
 
+  // Sección de números (stats) configurable.
+  function aplicarStats() {
+    var cont = $(".ek-stats");
+    if (!cont || !C.stats || !C.stats.length) return;
+    cont.innerHTML = C.stats.map(function (s) {
+      return '<div class="ek-stat"><span class="ek-counter" data-contador="' + (Number(s.n) || 0) + '">0</span><small>' + esc(s.t || "") + "</small></div>";
+    }).join("");
+    contadores();
+  }
+
   // Secciones fijas de la portada: mostrar/ocultar y editar textos.
   function aplicarHomeSecciones() {
     var secc = C.homeSecciones || {};
@@ -2268,6 +2278,7 @@
     initIconoCarrito();
     initIdeas();
     if ($("#ek-hero-slides")) { initHome(); initParticulas(); }
+    aplicarStats();
     if ($("#ek-productos")) initTienda();
     if ($("#ek-producto")) initProducto();
     if ($("#ek-carrito")) initCarrito();

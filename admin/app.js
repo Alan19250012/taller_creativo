@@ -2141,6 +2141,7 @@
       '<div id="editor-beneficios"></div>' +
       '<h3 style="margin:12px 0 4px">Secciones de la portada</h3><div id="editor-homeSecciones"></div>' +
       '<h3 style="margin:12px 0 4px">Contenido de las secciones</h3><div id="editor-seleccion"></div>' +
+      '<h3 style="margin:12px 0 4px">Números del taller</h3><div id="editor-stats"></div>' +
       '<button class="btn btn--rojo" id="btn-guardar-portada" style="margin-top:12px"><i class="bi bi-check-lg"></i> Guardar controles</button>' +
       "</div>";
   }
@@ -2159,7 +2160,7 @@
         }
         constructorCfgMap[k] = val;
       }
-      var claves = ["cinta", "beneficios", "homeSecciones", "seleccionHome"];
+      var claves = ["cinta", "beneficios", "homeSecciones", "seleccionHome", "stats"];
       for (var i = 0; i < claves.length; i++) {
         var k = claves[i];
         var val = editoresJSON[k] ? editoresJSON[k].getJSON() : "[]";
@@ -2234,6 +2235,7 @@
     initEditorBeneficios(constructorCfgMap);
     initEditorHomeSecciones(constructorCfgMap);
     initEditorSeleccion(constructorCfgMap);
+    initEditorStats(constructorCfgMap);
     var btnGP = $("#btn-guardar-portada");
     if (btnGP) btnGP.onclick = guardarControlesPortada;
   }
@@ -2967,6 +2969,35 @@
       else if (!t.checked && i > -1) sel[k].splice(i, 1);
     });
     editoresJSON.seleccionHome = { getJSON: function () { return JSON.stringify(sel); } };
+  }
+
+  // Números de la sección "Taller Creativo EK en números".
+  function initEditorStats(mapa) {
+    var cont = $("#editor-stats");
+    if (!cont) return;
+    var lista = [];
+    try { lista = JSON.parse(mapa.stats || "[]"); } catch (e) { lista = []; }
+    if (!Array.isArray(lista)) lista = [];
+    if (!lista.length) lista = [{ n: 100, t: "Artículos en catálogo" }, { n: 29246, t: "Piezas vendidas" }, { n: 480, t: "Eventos y bodas atendidos" }, { n: 22, t: "Categorías disponibles" }];
+    function pintar() {
+      cont.innerHTML = lista.map(function (s, i) {
+        return '<div class="cfg-fila"><input class="st-n" type="number" data-i="' + i + '" value="' + esc(s.n) + '" placeholder="Número" style="flex:0 0 120px">' +
+          '<input class="st-t" data-i="' + i + '" value="' + esc(s.t || "") + '" placeholder="Texto (ej. Artículos en catálogo)">' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-quitar="' + i + '" style="color:var(--rojo)"><i class="bi bi-x-lg"></i></button></div>';
+      }).join("") + '<button type="button" class="btn btn--sm btn--ghost" data-agregar><i class="bi bi-plus-lg"></i> Agregar número</button>';
+    }
+    cont.addEventListener("input", function (e) {
+      var t = e.target, i = +t.getAttribute("data-i");
+      if (t.classList.contains("st-n")) lista[i].n = Number(t.value) || 0;
+      else if (t.classList.contains("st-t")) lista[i].t = t.value;
+    });
+    cont.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-agregar")) { lista.push({ n: 0, t: "" }); pintar(); }
+      else if (b.hasAttribute("data-quitar")) { lista.splice(+b.getAttribute("data-quitar"), 1); pintar(); }
+    });
+    pintar();
+    editoresJSON.stats = { getJSON: function () { return JSON.stringify(lista.filter(function (s) { return (s.t || "").trim() !== ""; })); } };
   }
 
   async function renderConfiguracion() {
