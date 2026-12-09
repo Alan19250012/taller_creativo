@@ -27,7 +27,12 @@ export async function onRequestPost(context) {
   const mime = m ? m[1] : "image/png";
   // Lista blanca de MIME: se excluye SVG (riesgo de XSS almacenado)
   const ext = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" })[mime];
-  if (!ext) return cors(json({ ok: false, error: "Tipo de imagen no permitido (solo PNG, JPG, WebP, GIF o AVIF)" }, 400));
+  if (!ext) {
+    if (mime === "image/heic" || mime === "image/heif") {
+      return cors(json({ ok: false, error: "Las fotos de iPhone vienen en formato HEIC y el navegador no las muestra. Conviértela a JPG o PNG (o en el iPhone activa Ajustes > Cámara > Formato > Más compatible)." }, 400));
+    }
+    return cors(json({ ok: false, error: "Tipo de imagen no permitido (solo PNG, JPG, WebP, GIF o AVIF)" }, 400));
+  }
 
   const limpio = base64.replace(/^data:[^;]+;base64,/, "");
   let bytes;

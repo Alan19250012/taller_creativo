@@ -1386,9 +1386,13 @@
       var tt = $("#ek-cat-titulo"); if (tt) tt.innerHTML = c0.e + " " + esc(c0.n);
       var ss = $("#ek-cat-sub"); if (ss) ss.textContent = c0.d + (c0.epoca ? " · Disponible en " + c0.epoca : "");
       var cb = $("#ek-cat-banner");
-      if (cb) cb.innerHTML = c0.img
-        ? '<img src="' + esc(c0.img) + '" alt="' + esc(c0.n) + '" style="width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin-bottom:18px;display:block" onerror="this.style.display=\'none\'">'
-        : "";
+      if (cb) {
+        var catImg = c0.img;
+        if (!catImg) { var primC = P.filter(function (x) { return x.c.indexOf(c0.s) > -1; })[0]; if (primC) catImg = imgURL(primC, 0, 900); }
+        cb.innerHTML = catImg
+          ? '<img src="' + esc(catImg) + '" alt="' + esc(c0.n) + '" style="width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin-bottom:18px;display:block" onerror="this.style.display=\'none\'">'
+          : "";
+      }
       if (F.sub.length) { var sx = subInfo(F.sub[0]); if (tt && sx) tt.innerHTML += ' <span class="ek-muted" style="font-size:.6em">› ' + esc(sx.n) + "</span>"; }
     } else if (F.sub.length) {
       var sx0 = subInfo(F.sub[0]);
@@ -1397,9 +1401,13 @@
       var tt5 = $("#ek-cat-titulo"); if (tt5) tt5.innerHTML = esc(sx0 ? sx0.n : "Subcategoría");
       var ss5 = $("#ek-cat-sub"); if (ss5) ss5.textContent = (padre ? "En " + esc(padre.n) + " · " : "") + "Productos de esta subcategoría.";
       var cb5 = $("#ek-cat-banner");
-      if (cb5) cb5.innerHTML = (padre && padre.img)
-        ? '<img src="' + esc(padre.img) + '" alt="' + esc(padre.n) + '" style="width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin-bottom:18px;display:block" onerror="this.style.display=\'none\'">'
-        : "";
+      if (cb5) {
+        var subImg = (padre && padre.img) ? padre.img : "";
+        if (!subImg && padre) { var primS = P.filter(function (x) { return x.c.indexOf(padre.s) > -1; })[0]; if (primS) subImg = imgURL(primS, 0, 900); }
+        cb5.innerHTML = subImg
+          ? '<img src="' + esc(subImg) + '" alt="' + esc(padre ? padre.n : (sx0 ? sx0.n : "")) + '" style="width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin-bottom:18px;display:block" onerror="this.style.display=\'none\'">'
+          : "";
+      }
     } else if (qURL) {
       var t2 = $("#ek-cat-titulo"); if (t2) t2.innerHTML = "🔍 Resultados de búsqueda";
       var s2 = $("#ek-cat-sub"); if (s2) s2.textContent = "Mostrando artículos que coinciden con “" + qURL + "”.";
@@ -1495,11 +1503,13 @@
     /* Pestañas */
     var rel = P.filter(function (x) { return x.s !== p.s && x.c.some(function (c) { return p.c.indexOf(c) > -1; }); })
       .sort(function (a, b) { return b.v - a.v; }).slice(0, 4);
+    var soloCatalogo = C.suspension === true || C.loginDeshabilitado === true;
     enc.push('<div class="ek-container"><div class="ek-tabs">' +
       '<button class="ek-tab is-on" data-tab="0">Descripción</button>' +
       '<button class="ek-tab" data-tab="1">Características</button>' +
-      '<button class="ek-tab" data-tab="2">Envío y pago</button>' +
-      '<button class="ek-tab" data-tab="3">Reseñas (' + rv + ")</button></div>" +
+      (soloCatalogo ? "" :
+        '<button class="ek-tab" data-tab="2">Envío y pago</button>' +
+        '<button class="ek-tab" data-tab="3">Reseñas (' + rv + ")</button>") + "</div>" +
       '<div class="ek-panel is-on" data-panel="0"><p>' + esc(p.d) + "</p><p>En <b>" + esc(C.marca) + "</b> cada pieza se corta, pinta y personaliza a mano en nuestro taller. " +
       "Trabajamos MDF, impresión DTF UV y acabados de alta duración, así que tu artículo se ve increíble y resiste el uso diario. " +
       "Puedes pedirlo tal cual o mandarnos tu foto, logo o idea por WhatsApp y te enviamos una vista previa antes de producir.</p>" +
@@ -1510,20 +1520,21 @@
       '<div class="ek-spec"><i class="bi bi-check-circle-fill"></i><span><b>Colores: ' + p.col.length + "</b><small>" + esc(p.col.join(" · ")) + "</small></span></div>" +
       '<div class="ek-spec"><i class="bi bi-check-circle-fill"></i><span><b>SKU</b><small>EK-' + p.s.slice(0, 14).toUpperCase() + "</small></span></div>" +
       "</div></div>" +
-      '<div class="ek-panel" data-panel="2"><div class="ek-specs">' +
-      '<div class="ek-spec"><i class="bi bi-truck"></i><span><b>Envíos a todo México</b><small>Paquetería 2 a 5 días hábiles.' + (C.envioGratisActivo !== false ? ' Gratis desde ' + money(C.envioGratisDesde) + "." : "") + "</small></span></div>" +
-      '<div class="ek-spec"><i class="bi bi-shop"></i><span><b>Entrega local</b><small>' + esc(C.direccion) + "</small></span></div>" +
-      '<div class="ek-spec"><i class="bi bi-cash-coin"></i><span><b>Transferencia SPEI</b><small>' + esc(C.pagos.spei.banco) + " · " + esc(C.pagos.spei.titular) + "</small></span></div>" +
-      '<div class="ek-spec"><i class="bi bi-credit-card"></i><span><b>Tarjeta</b><small>Mercado Pago y Clip.' + (C.msiActivo !== false ? ' ' + esc(C.mesesSinIntereses) : "") + "</small></span></div>" +
-      '<div class="ek-spec"><i class="bi bi-clock-history"></i><span><b>Tiempos</b><small>Existencias 24-48 h. Personalizados 3 a 7 días hábiles.</small></span></div>' +
-      '<div class="ek-spec"><i class="bi bi-arrow-repeat"></i><span><b>Cambios</b><small>Aceptamos cambios por defecto de fabricación.</small></span></div>' +
-      "</div></div>" +
-      '<div class="ek-panel" data-panel="3">' + D.resenas.slice(0, 5).map(function (r) {
-        return '<div class="ek-row" style="align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--linea)">' +
-          '<span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--degradado-2);color:#fff;font-weight:900;flex-shrink:0">' + esc(r.n.charAt(0)) + "</span>" +
-          "<div><b>" + esc(r.n) + '</b> <small class="ek-muted">· ' + esc(r.f) + '</small><div style="color:var(--oro)">' + "★".repeat(r.e) + "☆".repeat(5 - r.e) + "</div>" +
-          '<p style="margin:6px 0 0;font-size:.93rem">' + esc(r.t) + "</p></div></div>";
-      }).join("") + "</div></div>");
+      (soloCatalogo ? "" :
+        '<div class="ek-panel" data-panel="2"><div class="ek-specs">' +
+        '<div class="ek-spec"><i class="bi bi-truck"></i><span><b>Envíos a todo México</b><small>Paquetería 2 a 5 días hábiles.' + (C.envioGratisActivo !== false ? ' Gratis desde ' + money(C.envioGratisDesde) + "." : "") + "</small></span></div>" +
+        '<div class="ek-spec"><i class="bi bi-shop"></i><span><b>Entrega local</b><small>' + esc(C.direccion) + "</small></span></div>" +
+        '<div class="ek-spec"><i class="bi bi-cash-coin"></i><span><b>Transferencia SPEI</b><small>' + esc(C.pagos.spei.banco) + " · " + esc(C.pagos.spei.titular) + "</small></span></div>" +
+        '<div class="ek-spec"><i class="bi bi-credit-card"></i><span><b>Tarjeta</b><small>Mercado Pago y Clip.' + (C.msiActivo !== false ? ' ' + esc(C.mesesSinIntereses) : "") + "</small></span></div>" +
+        '<div class="ek-spec"><i class="bi bi-clock-history"></i><span><b>Tiempos</b><small>Existencias 24-48 h. Personalizados 3 a 7 días hábiles.</small></span></div>' +
+        '<div class="ek-spec"><i class="bi bi-arrow-repeat"></i><span><b>Cambios</b><small>Aceptamos cambios por defecto de fabricación.</small></span></div>' +
+        "</div></div>" +
+        '<div class="ek-panel" data-panel="3">' + D.resenas.slice(0, 5).map(function (r) {
+          return '<div class="ek-row" style="align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--linea)">' +
+            '<span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--degradado-2);color:#fff;font-weight:900;flex-shrink:0">' + esc(r.n.charAt(0)) + "</span>" +
+            "<div><b>" + esc(r.n) + '</b> <small class="ek-muted">· ' + esc(r.f) + '</small><div style="color:var(--oro)">' + "★".repeat(r.e) + "☆".repeat(5 - r.e) + "</div>" +
+            '<p style="margin:6px 0 0;font-size:.93rem">' + esc(r.t) + "</p></div></div>";
+        }).join("") + "</div></div>");
 
     if (rel.length) {
       enc.push('<section class="ek-sec"><div class="ek-sec__head"><div class="ek-sec__hd-l"><span class="ek-sec__kicker">También te puede gustar</span><h2 class="ek-sec__title">Artículos relacionados</h2></div>' +

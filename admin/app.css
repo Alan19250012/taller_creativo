@@ -170,7 +170,9 @@ textarea { min-height: 90px; resize: vertical; }
 
 /* Variantes (talla | color | stock | precios) en tarjetas */
 .var-card { border: 1px solid var(--linea); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #fff; }
-.var-row { display: grid; grid-template-columns: 1fr 1fr 64px 74px 82px 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.var-row { display: grid; grid-template-columns: 1fr 1fr 90px 120px 130px 40px; gap: 8px; margin-bottom: 8px; align-items: end; }
+.var-col { display: flex; flex-direction: column; gap: 4px; }
+.var-col label { font-size: .72rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .02em; }
 .var-row input { padding: 8px 10px; border: 1px solid var(--linea); border-radius: 8px; font: inherit; }
 .var-media { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
 .var-media__i { display: flex; align-items: center; gap: 8px; }

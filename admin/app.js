@@ -38,7 +38,7 @@
     if (c) c.onclick = cerrarModal;
   }
   function cerrarModal() { $("#modal").classList.remove("is-on"); }
-  $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") cerrarModal(); });
+  // El modal NO se cierra al hacer clic fuera (para no perder los cambios del formulario).
 
   /* ============================== API ============================== */
   var token = localStorage.getItem("ek_admin_token") || "";
@@ -293,12 +293,12 @@
       cont.innerHTML = lista.map(function (v, i) {
         return '<div class="var-card" data-i="' + i + '">' +
           '<div class="var-row">' +
-            '<input class="var-talla" placeholder="Talla" value="' + esc(v.talla) + '">' +
-            '<input class="var-color" placeholder="Color" value="' + esc(v.color) + '">' +
-            '<input class="var-stock" type="number" placeholder="Stock" value="' + esc(v.stock) + '">' +
-            '<input class="var-precio" type="number" placeholder="P. cliente" value="' + esc(v.precio) + '">' +
-            '<input class="var-pd" type="number" placeholder="P. distribuidor" value="' + esc(v.precioDistribuidor) + '">' +
-            '<button type="button" class="btn btn--sm btn--ghost" data-quitar="' + i + '" style="color:var(--rojo)" title="Quitar"><i class="bi bi-x-lg"></i></button>' +
+            '<div class="var-col"><label>Talla</label><input class="var-talla" placeholder="Ej. 30 cm" value="' + esc(v.talla) + '"></div>' +
+            '<div class="var-col"><label>Color</label><input class="var-color" placeholder="Ej. Rojo" value="' + esc(v.color) + '"></div>' +
+            '<div class="var-col"><label>Stock</label><input class="var-stock" type="number" placeholder="0" value="' + esc(v.stock) + '"></div>' +
+            '<div class="var-col"><label>Precio cliente</label><input class="var-precio" type="number" placeholder="MXN" value="' + esc(v.precio) + '"></div>' +
+            '<div class="var-col"><label>P. distribuidor</label><input class="var-pd" type="number" placeholder="MXN" value="' + esc(v.precioDistribuidor) + '"></div>' +
+            '<button type="button" class="btn btn--sm btn--ghost" data-quitar="' + i + '" style="color:var(--rojo);align-self:end" title="Quitar"><i class="bi bi-x-lg"></i></button>' +
           "</div>" +
           '<div class="var-media">' +
             '<div class="var-media__i"><small>Foto de muestra (con texto)</small>' +
